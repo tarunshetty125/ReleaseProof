@@ -1,0 +1,39 @@
+{
+  "name": "releaseproof",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "npm run build --workspace @releaseproof/contracts && concurrently --names contracts,server,client --prefix-colors blue,green,yellow \"npm run dev --workspace @releaseproof/contracts\" \"npm run dev --workspace @releaseproof/server\" \"npm run dev --workspace @releaseproof/client\"",
+    "dev:backend": "npm run build --workspace @releaseproof/contracts && concurrently --names contracts,server --prefix-colors blue,green \"npm run dev --workspace @releaseproof/contracts\" \"npm run dev --workspace @releaseproof/server\"",
+    "dev:client": "npm run build --workspace @releaseproof/contracts && concurrently --names contracts,client --prefix-colors blue,yellow \"npm run dev --workspace @releaseproof/contracts\" \"npm run dev --workspace @releaseproof/client\"",
+    "typecheck": "npm run typecheck --workspace @releaseproof/contracts && npm run build --workspace @releaseproof/contracts && npm run typecheck --workspace @releaseproof/server && npm run typecheck --workspace @releaseproof/client && npm run typecheck:e2e",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run build --workspace @releaseproof/contracts && npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "build": "npm run build --workspace @releaseproof/contracts && npm run build --workspace @releaseproof/server && npm run build --workspace @releaseproof/client",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const path of ['client/dist', 'server/dist', 'packages/contracts/dist', 'coverage']) rmSync(path, { recursive: true, force: true });\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
