@@ -281,7 +281,7 @@ I evaluated **Code0** (`CodeZero` VS Code extension, configured with `Kimi 3.1 P
 - **[Activity 04 — Dependency, Quality & Privacy Audit](docs/codezero/activity-04-quality-review.md) (`Completed`):** Mapped direct runtime dependencies, HTTP error normalization (`400`/`413`/`422`/`503`/`500`), DTO secret exclusion, and noted that Code0's initial index lookup had no snapshot (falling back cleanly to local checkout inspection).
 - **[Activity 03 — SSRF Target-Security Inspection](docs/codezero/activity-03-ssrf-debugging.md) &amp; [Activity 05 — Test Coverage Inventory](docs/codezero/activity-05-test-generation.md):** Recorded static source reviews of DNS pinning, TLS SNI, 64 KB limits, and checked-in test expectations (kept honestly as `Planned` for actual runtime debugging/generation).
 
-Full verification index: [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md).
+Full verification index: [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md) · QA suite: [`testcases/README.md`](testcases/README.md) · Defect & observation log: [`testcases/BUG-REPORTS.md`](testcases/BUG-REPORTS.md).
 
 ---
 

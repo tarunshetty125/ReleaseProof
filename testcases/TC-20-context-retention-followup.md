@@ -34,7 +34,7 @@ _Blocked — not yet executed in the Code0 VS Code Extension UI._
 
 ## Independent Verification Method
 
-Inspect `run.repository.ts`, `run.service.ts` lines 58–69, and `server.ts` lines 76–93; confirm Turn 2 stays anchored on the run module without re-prompting file paths.
+Inspect `run.model.ts`, `run.mapper.ts`, `run.repository.ts`, `run.service.ts` (`lines 58-69`), and `server.ts` (`lines 76-93`), then verify that Turn 2 inside a live single-thread Code0 session retains the `run` module context without re-specifying file paths.
 
 ## Evidence Screenshot Filename
 
@@ -43,4 +43,4 @@ _Pending capture (e.g., `tc-20-context-retention.png`)._
 ## Result & Defect / Observation
 
 - **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending interactive execution in Code0 VS Code Extension UI.
+- **Defect / Observation:** Blocked pending genuine two-turn interactive execution inside the Code0 VS Code Extension UI. Per strict QA assessment rules, multi-turn conversational context retention cannot be demonstrated via single-turn file generation or simulated through another assistant.

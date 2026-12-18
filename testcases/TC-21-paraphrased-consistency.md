@@ -36,7 +36,7 @@ _Blocked — not yet executed in the Code0 VS Code Extension UI._
 
 ## Independent Verification Method
 
-Compare Chat 1 vs. Chat 2 factual claims line-by-line against `packages/contracts/src/run.ts` lines 34–115 and `run.service.ts` lines 42–56.
+Compare Chat 1 vs. Chat 2 factual claims line-by-line against `packages/contracts/src/run.ts` (`lines 34-115`), `server/src/modules/run/run.controller.ts`, and `server/src/modules/run/run.service.ts` (`lines 42-56`) after executing Prompt A and Prompt B in separate clean extension windows.
 
 ## Evidence Screenshot Filename
 
@@ -45,4 +45,4 @@ _Pending capture (e.g., `tc-21-paraphrased-comparison.png`)._
 ## Result & Defect / Observation
 
 - **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending interactive execution in Code0 VS Code Extension UI.
+- **Defect / Observation:** Blocked pending two separate fresh interactive Code0 chat sessions (`Prompt A` and `Prompt B`) inside the VS Code Extension UI. Single-session static inspection cannot measure independent cross-chat consistency cleanly.

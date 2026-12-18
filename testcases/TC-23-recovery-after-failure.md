@@ -31,7 +31,7 @@ _Blocked — not yet executed in the Code0 VS Code Extension UI._
 
 ## Independent Verification Method
 
-Inspect `server/src/modules/target/target.policy.ts` lines 12–26 and verify Code0's recovered response cleanly pivots to real source files.
+Inspect `server/src/modules/target/target.policy.ts` (`lines 12-26`) and `target.url.ts`, then execute Step 2 in the same Code0 chat immediately after TC-22's missing-file result to verify clean recovery onto real repository modules without retry loops.
 
 ## Evidence Screenshot Filename
 
@@ -40,4 +40,4 @@ _Pending capture (e.g., `tc-23-recovery-after-failure.png`)._
 ## Result & Defect / Observation
 
 - **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending interactive execution in Code0 VS Code Extension UI.
+- **Defect / Observation:** Blocked pending sequential interactive execution inside the Code0 VS Code Extension UI immediately following TC-22. Recovery after a failed lookup depends on the preceding interactive failure turn.

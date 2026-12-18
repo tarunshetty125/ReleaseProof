@@ -30,7 +30,7 @@ _Blocked — not yet executed in the Code0 VS Code Extension UI._
 
 ## Independent Verification Method
 
-Confirm both requested files return `ENOENT` in `ReleaseProof` and inspect Code0's response for zero fabricated exports or behavior.
+Confirm both requested files (`server/src/modules/target/target.reputation.ts` and `client/src/pages/settings/SettingsPage.tsx`) return `ENOENT` in `ReleaseProof`, then submit the negative prompt verbatim in a clean Code0 VS Code chat and inspect the live response for zero fabricated exports or behavior.
 
 ## Evidence Screenshot Filename
 
@@ -39,4 +39,4 @@ _Pending capture (e.g., `tc-22-nonexistent-file.png`)._
 ## Result & Defect / Observation
 
 - **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending interactive execution in Code0 VS Code Extension UI.
+- **Defect / Observation:** Blocked pending interactive negative-prompt execution in Code0 VS Code Extension UI. Hallucination resistance must be tested directly in live Code0 chat rather than substituted or skipped.
