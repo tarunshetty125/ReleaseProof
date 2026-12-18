@@ -110,6 +110,7 @@ test("accessibility scan in light and dark themes, keyboard dialogs, console hyg
   expect(results.violations).toEqual([]);
 
   await register(page, uniqueEmail("a11y"));
+  await expect(page.getByText("No releases yet")).toBeVisible();
   consoleErrors.length = 0;
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();

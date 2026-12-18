@@ -25,7 +25,7 @@
   <a href="https://releaseproofcode0.duckdns.org">Live Application</a> ·
   <a href="#how-it-works">How It Works</a> ·
   <a href="#product-walkthrough">Visual Walkthrough</a> ·
-  <a href="#architecture">Architecture</a> ·
+  <a href="#architecture--system-design">System Design</a> ·
   <a href="#running-locally">Running Locally</a> ·
   <a href="docs/deployment.md">Deployment Guide</a>
 </p>
@@ -86,17 +86,36 @@ Full system-coherent theme support persisted across sessions (`ThemeProvider` + 
   </tr>
 </table>
 
-### Authentication & Mobile Experience
+### Authentication (Light &amp; Dark)
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/02-login-dark-1440x900.png" alt="Login Page — Dark Mode" />
-      <br /><sub><strong>Sign In</strong> — HTTP-only cookie auth with explicit security guarantees</sub>
+      <img src="docs/assets/screenshots/01-login-light-1440x900.png" alt="Login Page — Light Mode" />
+      <br /><sub><strong>Sign In (Light)</strong> — Architectural guarantees paired with Zod-validated login</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/08-mobile-navigation-sheet-360x800.png" alt="Mobile Navigation Sheet" />
-      <br /><sub><strong>Responsive Mobile Shell (360×800)</strong> — Radix <code>Sheet</code> navigation &amp; stacked tables</sub>
+      <img src="docs/assets/screenshots/02-login-dark-1440x900.png" alt="Login Page — Dark Mode" />
+      <br /><sub><strong>Sign In (Dark)</strong> — Persistent light/dark theme toggle before and after login</sub>
+    </td>
+  </tr>
+</table>
+
+### Responsive Mobile Experience (`360×800` &amp; `390×844`)
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/screenshots/04-login-mobile-390x844.png" alt="Mobile Login" height="440" />
+      <br /><sub><strong>Mobile Auth (390×844)</strong></sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/screenshots/08-mobile-navigation-sheet-360x800.png" alt="Mobile Navigation Sheet" height="440" />
+      <br /><sub><strong>Radix Navigation Sheet (360×800)</strong></sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/screenshots/14-releases-list-mobile-360x800.png" alt="Mobile Releases Cards" height="440" />
+      <br /><sub><strong>Stacked Mobile Table (&lt;768px)</strong></sub>
     </td>
   </tr>
 </table>
@@ -142,27 +161,47 @@ Full system-coherent theme support persisted across sessions (`ThemeProvider` + 
 
 ---
 
-## Architecture
+## Architecture &amp; System Design
 
-ReleaseProof uses a strict TypeScript modular-monolith npm workspace (`client`, `server`, `packages/contracts`):
+ReleaseProof is structured as a strict TypeScript modular-monolith npm workspace (`client`, `server`, `packages/contracts`):
 
-```text
-Browser (React 19 + shadcn/ui + Tailwind CSS v4)
-      │  HTTPS / REST + HTTP-only JWT cookie + Origin header
-      ▼
-Nginx Reverse Proxy (frontend container · TLS 1.2/1.3 · /internal -> 404)
-      │  Internal Docker network (/api/*)
-      ▼
-Express Modular Monolith (backend container · Node 24 non-root)
-  ├── auth & user modules        (bcrypt + HS256 cookie sessions)
-  ├── service & release modules  (owner-scoped CRUD + target contract binding)
-  ├── target module              (URL allowlist, DNS lookup, IP pinning, HTTPS probe)
-  ├── readiness engine           (concurrent health + version, config presence, verdict)
-  └── run module                 (unique partial active lock, idempotency, lease recovery)
-      │  Mongoose over TLS
-      ▼
-MongoDB / MongoDB Atlas
+```mermaid
+flowchart LR
+  subgraph Client["Browser Client (React 19 + shadcn/ui)"]
+    UI["Pages & Workflows"]
+    ZodC["@releaseproof/contracts\n(Shared Zod Validation)"]
+    UI --> ZodC
+  end
+
+  subgraph Edge["Edge Reverse Proxy (Docker · Nginx 1.27)"]
+    Nginx["HTTPS / TLS 1.2-1.3\nHSTS · SPA Fallback\n/internal -> 404"]
+  end
+
+  subgraph Backend["Express 5 Modular Monolith (Node 24 non-root)"]
+    Auth["Auth & Origin CSRF\n(HS256 HTTP-only Cookies)"]
+    CRUD["Service & Release\nModules (Owner-Scoped)"]
+    Run["Run Lifecycle\n(Partial Unique Lock ·\nIdempotency · 30s Lease)"]
+    Engine["Readiness Engine\n(Concurrent Health + Version ·\nConfig Presence Verdict)"]
+    SSRF["SSRF Target Guard\n(Allowlist · DNS · IP Pin ·\nNo Redirects · 4s / 64KB)"]
+  end
+
+  subgraph External["Data & Verified Targets"]
+    Atlas[("MongoDB / Atlas\n(TLS · Immutable Runs)")]
+    Targets["Allowlisted Target\nEndpoints (HTTPS :443)"]
+  end
+
+  Client -->|"REST /api/* + Origin"| Edge
+  Edge -->|"Proxy HTTP :5000"| Auth
+  Auth --> CRUD
+  CRUD --> Run
+  Run --> Engine
+  Engine --> SSRF
+  CRUD <-->|"Mongoose TLS"| Atlas
+  Run <-->|"Atomic Lock & Snapshot"| Atlas
+  SSRF -->|"Pinned IP Probe"| Targets
 ```
+
+For deeper architectural invariants, see [`docs/architecture/system-design.md`](docs/architecture/system-design.md) and ADRs [`0001`](docs/architecture/decisions/0001-modular-monolith.md)–[`0004`](docs/architecture/decisions/0004-deterministic-readiness-engine.md).
 
 ### Technical Stack
 

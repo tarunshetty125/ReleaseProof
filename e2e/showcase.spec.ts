@@ -24,12 +24,12 @@ async function dismissToasts(page: Page): Promise<void> {
   }
 }
 
-async function capture(page: Page, filename: string): Promise<void> {
+async function capture(page: Page, filename: string, fullPage = true): Promise<void> {
   await dismissToasts(page);
   await page.waitForTimeout(150);
   await page.screenshot({
     path: `${SCREENSHOT_DIR}/${filename}`,
-    fullPage: true,
+    fullPage,
   });
 }
 
@@ -223,7 +223,7 @@ test("Showcase: end-to-end screenshots across all screens, options, themes, and 
 
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await capture(page, "08-mobile-navigation-sheet-360x800.png");
+  await capture(page, "08-mobile-navigation-sheet-360x800.png", false);
   await page.keyboard.press("Escape");
 
   // 13. 404 Not Found screen
