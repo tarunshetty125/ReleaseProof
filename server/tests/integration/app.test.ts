@@ -121,4 +121,37 @@ describe("Express application foundation", () => {
     expect(JSON.stringify(response.body)).not.toContain("Connection failed");
     expect(response.body).not.toHaveProperty("stack");
   });
+
+  it("gates internal demo routes behind DEMO_TARGETS_ENABLED", async () => {
+    await request(testApplication()).get("/internal/demo-targets/healthy/health").expect(404);
+
+    const demoApp = createApp({
+      config: createTestConfig({ DEMO_TARGETS_ENABLED: "true" }),
+      database: { ping: async () => true },
+      logger: silentLogger,
+      now: fixedNow,
+    });
+
+    const healthyHealth = await request(demoApp)
+      .get("/internal/demo-targets/healthy/health")
+      .expect(200);
+    expect(healthyHealth.body).toEqual({ status: "ok" });
+
+    const healthyVersion = await request(demoApp)
+      .get("/internal/demo-targets/healthy/version")
+      .expect(200);
+    expect(healthyVersion.body).toEqual({ version: "1.4.0" });
+
+    const wrongVersion = await request(demoApp)
+      .get("/internal/demo-targets/wrong-version/version")
+      .expect(200);
+    expect(wrongVersion.body).toEqual({ version: "1.3.0" });
+
+    const unhealthy = await request(demoApp)
+      .get("/internal/demo-targets/unhealthy/health")
+      .expect(503);
+    expect(unhealthy.body).toEqual({ status: "down" });
+
+    await request(demoApp).get("/internal/demo-targets/unknown/health").expect(404);
+  });
 });

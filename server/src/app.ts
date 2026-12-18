@@ -11,6 +11,7 @@ import { notFound } from "./middleware/notFound.js";
 import { createRequestContext } from "./middleware/requestContext.js";
 import { requireOrigin } from "./middleware/requireOrigin.js";
 import { createHealthRouter } from "./modules/health/health.routes.js";
+import { createInternalDemoRouter } from "./modules/demo/demo.routes.js";
 
 export interface AppDependencies {
   config: AppConfig;
@@ -39,6 +40,9 @@ export function createApp(dependencies: AppDependencies): Express {
   if (dependencies.services !== undefined) app.use("/api/services", dependencies.services.router);
   if (dependencies.releases !== undefined) app.use("/api/releases", dependencies.releases.router);
   if (dependencies.runs !== undefined) app.use("/api", dependencies.runs.router);
+  if (dependencies.config.DEMO_TARGETS_ENABLED) {
+    app.use("/internal/demo-targets", createInternalDemoRouter());
+  }
   app.use("/api/health", createHealthRouter(dependencies.database, dependencies.now));
   app.use(notFound);
   app.use(createErrorHandler(logger));
