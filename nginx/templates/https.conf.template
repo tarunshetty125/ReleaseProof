@@ -1,0 +1,39 @@
+server {
+    listen 80 default_server;
+    server_name ${RELEASEPROOF_DOMAIN};
+
+    location = /nginx-health {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 200 'ok';
+    }
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name ${RELEASEPROOF_DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${RELEASEPROOF_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${RELEASEPROOF_DOMAIN}/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    ssl_session_tickets off;
+
+    include /etc/nginx/snippets/hsts.conf;
+    include /etc/nginx/snippets/proxy-api.conf;
+    include /etc/nginx/snippets/app-routes.conf;
+}

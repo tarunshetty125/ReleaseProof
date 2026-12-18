@@ -1,0 +1,39 @@
+# Isolated disposable smoke-test override only.
+# Never use this file or Mongo container for production hosting.
+services:
+  mongo:
+    image: mongo:8
+    restart: "no"
+    networks:
+      - releaseproof_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      MONGODB_URI: mongodb://mongo:27017/releaseproof_smoke
+      APP_ORIGIN: ${SMOKE_APP_ORIGIN:-https://localhost:8443}
+      JWT_SECRET: ${SMOKE_JWT_SECRET:-isolated-smoke-test-secret-at-least-32-bytes}
+      DEMO_TARGETS_ENABLED: "true"
+      DEMO_TARGET_BASE_URL: http://backend:5000/internal/demo-targets
+      ALLOWED_PUBLIC_TARGET_BASE_URLS: ""
+      TRUST_PROXY_HOPS: "1"
+      LOG_LEVEL: info
+
+  frontend:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+    environment:
+      RELEASEPROOF_DOMAIN: localhost

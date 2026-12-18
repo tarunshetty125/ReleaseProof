@@ -1,0 +1,19 @@
+server {
+    listen 80 default_server;
+    server_name ${RELEASEPROOF_DOMAIN};
+
+    location = /nginx-health {
+        allow 127.0.0.1;
+        deny all;
+        access_log off;
+        default_type text/plain;
+        return 200 'ok';
+    }
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    include /etc/nginx/snippets/proxy-api.conf;
+    include /etc/nginx/snippets/app-routes.conf;
+}
