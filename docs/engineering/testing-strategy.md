@@ -1,8 +1,8 @@
 # Testing Strategy
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified across 285 Vitest tests, 7/7 Playwright E2E tests, isolated Docker smoke, and live HTTPS checks
 
 Operational commands live in [testing guide](../testing.md). This document defines what must be verified.
 
@@ -48,7 +48,7 @@ The suite has now executed successfully: **7/7 Playwright tests passed**, includ
 
 The client has API contract tests plus React component tests for auth, session restoration, forms, service/release tables, verification execution, idempotency, polling, error states, and accessibility-relevant interactions. `client/vite.config.ts` registers `tests/setup.ts` for jsdom and jest-dom. Node transport tests use the HTTP adapter to avoid jsdom CORS behavior.
 
-These tests do not substitute for responsive browser, Playwright, or full end-to-end verification. Browser viewport and full application workflow checks remain for Step 9.
+These tests do not substitute for responsive browser, Playwright, or full end-to-end verification, which are covered by the Playwright E2E suite executed above (`npm run test:e2e`).
 
 ### Frontend
 

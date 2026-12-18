@@ -1,8 +1,8 @@
 # Implementation Guardrails
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified across contracts, unit/integration, Playwright E2E, isolated Docker, and live EC2/Atlas/HTTPS checks
 
 These guardrails supplement the [architecture](architecture.md), [API](api.md), [database](database.md), and [threat model](security/threat-model.md). They cannot change those contracts.
 

@@ -1,8 +1,8 @@
 # Testing Guide
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Passed (285 non-browser Vitest tests: 17 client, 181 server, 87 contracts; 7/7 Playwright E2E)
 
 This file contains operational test commands. Test responsibilities and required scenarios live in [testing strategy](engineering/testing-strategy.md).
 
@@ -74,7 +74,7 @@ Transport tests use a manually constructed trusted internal target on an unprivi
 - `client/tests/runs.test.tsx`: idempotency reuse/new keys, running-run polling, and active-run conflicts.
 - `client/tests/api.test.ts`: response-schema rejection, API error normalization, request IDs, and 401 versus 403 handling.
 
-The current frontend suite contains **17 executed component/API tests**. These tests do not claim full end-to-end or cross-browser coverage. Browser viewport checks at 360, 768, 1024, and 1440 pixels and comprehensive Playwright testing remain for Step 9.
+The current frontend suite contains **17 executed component/API tests**. These tests do not claim full end-to-end or cross-browser coverage. Browser viewport checks at 360, 768, 1024, and 1440 pixels and Playwright workflow verification are implemented and pass in the E2E suite below.
 
 ## Playwright E2E execution
 

@@ -1,8 +1,8 @@
 # API Contract
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented (standalone `GET /api/demo-targets` omitted; UI uses static `demoPresets.ts`)  
+**Verification status:** Verified via contract, integration, E2E, Docker, and hosted HTTPS checks
 
 This is the canonical HTTP contract. Do not add fields, endpoints, statuses, or error codes without product-owner approval.
 
@@ -221,7 +221,7 @@ Returns the complete owned run. Unknown/unowned runs return 404 `RUN_NOT_FOUND`;
 
 Authenticated. Returns `{ "data": { "enabled", "targets" } }`. Target DTOs contain `id`, `label`, `description`, `baseUrl`, `expectedVersion`, and safe `sampleConfiguration`.
 
-Approved scenario IDs are `healthy`, `wrong-version`, and `unhealthy`. Internal targets are under `/internal/demo-targets/...`; browsers do not call them directly.
+Approved scenario IDs are `healthy`, `wrong-version`, and `unhealthy`. Internal targets live under `/internal/demo-targets/...` (gated by `DEMO_TARGETS_ENABLED`); browsers do not call them directly. Current implementation mounts internal `/internal/demo-targets/...` on the server while keeping presets client-side in `client/src/config/demoPresets.ts` rather than exposing a separate `GET /api/demo-targets` endpoint.
 
 ## Error mapping
 

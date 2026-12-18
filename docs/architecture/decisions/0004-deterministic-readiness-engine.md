@@ -1,8 +1,8 @@
 # ADR 0004: Deterministic Readiness Engine
 
 **ADR status:** Accepted — design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified via verdict matrix unit tests, run integration tests, E2E journeys, and live smoke runs
 
 ## Context
 

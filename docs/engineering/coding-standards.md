@@ -1,8 +1,8 @@
 # Coding Standards
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Enforced  
+**Verification status:** Strict TypeScript (`tsc --noEmit`), ESLint, Prettier, and workspace builds verified
 
 ## TypeScript
 

@@ -1,8 +1,8 @@
 # Threat Model
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Security controls verified via SSRF/DNS/TLS/pinning/auth tests, Docker isolation, and live HTTPS checks
 
 ## Assets and boundaries
 
@@ -39,7 +39,7 @@ Logout clears the cookie with matching HttpOnly, Secure-by-environment, SameSite
 
 `ipaddr.js` provides maintained IPv4/IPv6 parsing. Classification rejects the documented private/reserved ranges, mapped/transition forms, and uncertain results. DNS resolution validates every answer before selecting one; the actual socket uses a pinned lookup rather than an independent DNS lookup. TLS uses the original Host/SNI and checks the certificate against the original hostname.
 
-Transport tests use generated local CA fixtures and real HTTPS listeners on an unprivileged port. Public production policy still requires port 443; no test-only port bypass exists. Tests exercise pinning, SNI, certificate failure, hostname mismatch, redirects, fixed headers, single-resolution behavior, timeouts, and raw/decompressed body limits. Save-time release validation does not perform DNS resolution, and target probing/readiness orchestration is not operational yet.
+Transport tests use generated local CA fixtures and real HTTPS listeners on an unprivileged port. Public production policy still requires port 443; no test-only port bypass exists. Tests exercise pinning, SNI, certificate failure, hostname mismatch, redirects, fixed headers, single-resolution behavior, timeouts, and raw/decompressed body limits. Save-time release validation does not perform DNS resolution; connection-time transport and readiness orchestration execute DNS validation, IP pinning, TLS verification, four-second probe deadlines, and 64 KB response limits prior to completion.
 
 ## Residual risks
 

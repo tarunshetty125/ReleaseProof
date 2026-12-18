@@ -1,8 +1,8 @@
 # System Design
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented (Steps 1–10)  
+**Verification status:** Verified locally and on hosted EC2/Atlas/HTTPS
 
 ## Purpose and scope
 
@@ -32,7 +32,7 @@ flowchart LR
     API --> Target
 ```
 
-Nginx serves the compiled React client and proxies only `/api`. Demo routes remain within the Express monolith under `/internal/demo-targets/...` and are not publicly proxied.
+Nginx serves the compiled React client and proxies only `/api`. Internal demo routes remain within the Express monolith under `/internal/demo-targets/...` (`server/src/modules/demo/demo.routes.ts`, mounted only when `DEMO_TARGETS_ENABLED=true`) and are denied (`404`) by Nginx publicly.
 
 ## Responsibilities
 

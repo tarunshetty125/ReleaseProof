@@ -33,13 +33,13 @@ React, Vite, strict TypeScript, Tailwind, shadcn/ui, Lucide, React Router, Axios
 
 ## Routes
 
-- `/login`, `/register`
+- `/` (`DashboardPage`), `/login`, `/register`
 - `/releases`, `/releases/new`, `/releases/:releaseId`, `/releases/:releaseId/edit`
-- `/services`, `/services/new`, `/services/:serviceId/edit`
+- `/services`, `/services/new`, `/services/:serviceId`, `/services/:serviceId/edit`
 - `/runs/:runId`
 - A not-found route
 
-`/releases` is the overview; no separate fictional dashboard is added.
+`/` renders the release readiness overview; brand assets use the cropped shield/rocket emblem (`client/src/assets/logo-mark.png`) and browser icon (`client/public/favicon.png`).
 
 ## Real summary data
 

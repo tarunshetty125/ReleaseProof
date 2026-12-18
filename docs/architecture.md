@@ -1,8 +1,8 @@
 # ReleaseProof Architecture
 
-**Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Document status:** Approved architecture  
+**Implementation status:** Implemented (Steps 1–10)  
+**Verification status:** Verified across contracts, unit/integration, Playwright E2E, isolated Docker, and hosted EC2/HTTPS/Atlas
 
 ReleaseProof is a release-readiness and verification platform. Its tagline is **Evidence before exposure.** A passing verdict covers only the configured health, version, and configuration checks; it does not guarantee production safety.
 

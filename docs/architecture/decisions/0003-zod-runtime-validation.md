@@ -1,8 +1,8 @@
 # ADR 0003: Zod Runtime Validation
 
 **ADR status:** Accepted — design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified via 87 contract tests plus backend controller and client API validation tests
 
 ## Context
 

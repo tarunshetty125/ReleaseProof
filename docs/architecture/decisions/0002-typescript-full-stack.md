@@ -1,8 +1,8 @@
 # ADR 0002: Strict Full-Stack TypeScript
 
 **ADR status:** Accepted — design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified via workspace `tsc --noEmit`, ESLint, contracts/server `tsc`, and Vite builds
 
 ## Context
 

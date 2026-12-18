@@ -1,8 +1,8 @@
 # Module Boundaries
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Strict TypeScript, ESLint, module boundaries, and integration tests verified
 
 ## Dependency direction
 
@@ -14,20 +14,20 @@ Run services also orchestrate the readiness engine. The engine uses target-polic
 
 ## Ownership
 
-| Module       | Responsibility                                                               |
-| ------------ | ---------------------------------------------------------------------------- |
-| Auth         | Registration, login/logout, JWT creation/verification, password behavior     |
-| Users        | User persistence/lookup and safe user mapping                                |
-| Services     | Owned service CRUD, normalization, and uniqueness                            |
-| Releases     | Release policy, service ownership, edit restrictions, latest-run aggregation |
-| Runs         | Idempotency, active execution, leases, recovery, finalization, history       |
-| Readiness    | Three checks, orchestration, deterministic verdicts                          |
-| Targets      | URL/allowlist policy, DNS/IP validation, pinned requests, limits             |
-| Validation   | Shared Zod transport contracts and typed controller-boundary parsing         |
-| Repositories | Typed owner-scoped persistence; no Express or verdict logic                  |
-| Demo         | Deterministic internal scenarios and safe discovery data                     |
-| Utilities    | API errors, typed parsing, object paths, Mongoose error mapping              |
-| Contracts    | Zod schemas and inferred DTO/domain types only                               |
+| Module       | Responsibility                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| Auth         | Registration, login/logout, JWT creation/verification, password behavior                             |
+| Users        | User persistence/lookup and safe user mapping                                                        |
+| Services     | Owned service CRUD, normalization, and uniqueness                                                    |
+| Releases     | Release policy, service ownership, edit restrictions, latest-run aggregation                         |
+| Runs         | Idempotency, active execution, leases, recovery, finalization, history                               |
+| Readiness    | Three checks, orchestration, deterministic verdicts                                                  |
+| Targets      | URL/allowlist policy, DNS/IP validation, pinned requests, limits                                     |
+| Validation   | Shared Zod transport contracts and typed controller-boundary parsing                                 |
+| Repositories | Typed owner-scoped persistence; no Express or verdict logic                                          |
+| Demo         | Deterministic internal demo scenarios (`/internal/demo-targets/...` gated by `DEMO_TARGETS_ENABLED`) |
+| Utilities    | API errors, typed parsing, object paths, Mongoose error mapping                                      |
+| Contracts    | Zod schemas and inferred DTO/domain types only                                                       |
 
 ## Required boundaries
 

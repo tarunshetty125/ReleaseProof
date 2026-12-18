@@ -1,8 +1,8 @@
 # ADR 0001: Modular Monolith
 
 **ADR status:** Accepted — design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified in monolith integration, E2E, Docker, and EC2 runtime
 
 ## Context
 

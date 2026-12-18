@@ -1,8 +1,8 @@
 # Definition of Done
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Enforced  
+**Verification status:** Verified across Steps 1–10 gates locally and hosted EC2/HTTPS/Atlas
 
 A feature is complete only when all applicable gates pass. An accepted design or generated code is not completion evidence.
 

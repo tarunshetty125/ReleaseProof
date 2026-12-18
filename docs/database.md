@@ -1,8 +1,8 @@
 # Database Contract
 
 **Document status:** Approved design  
-**Implementation status:** Not started  
-**Verification status:** Not started
+**Implementation status:** Implemented  
+**Verification status:** Verified via Mongoose index, ownership, concurrency, recovery, fencing, and Atlas persistence checks
 
 MongoDB with Mongoose is canonical. Development uses `releaseproof_dev`; production Atlas uses `releaseproof_prod`; tests use isolated databases. No P0 hard-delete or migration framework is approved.
 
