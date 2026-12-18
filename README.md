@@ -272,15 +272,16 @@ npm run test:e2e
 
 ---
 
-## Code0 Assessment Records
+## AI Development Experience (Code0)
 
-Activity records for the **Code0** (`frigga.code0`) VS Code extension workflow live in [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md) and [`docs/codezero/`](docs/codezero/):
+I evaluated **Code0** (`CodeZero` VS Code extension, configured with `Kimi 3.1 Pro`) against this repository across architecture inspection, run-engine tracing, security review, quality/privacy auditing, and test mapping — independently cross-checking every claim against the codebase and runtime test suites:
 
-- [Activity 01 — Architecture Understanding](docs/codezero/activity-01-architecture.md)
-- [Activity 02 — Run Engine &amp; Idempotency](docs/codezero/activity-02-run-engine.md)
-- [Activity 03 — SSRF Debugging](docs/codezero/activity-03-ssrf-debugging.md)
-- [Activity 04 — Quality Review](docs/codezero/activity-04-quality-review.md)
-- [Activity 05 — Test Generation &amp; Verification](docs/codezero/activity-05-test-generation.md)
+- **[Activity 01 — Architecture & Entry Points](docs/codezero/activity-01-architecture.md) (`Completed`):** Verified workspace boundaries (`client`, `server`, `packages/contracts`), Express `Routes -> Controllers -> Services -> Repositories -> Models` layering, and `client/index.html` -> `main.tsx` vs. unused `main.ts` (catching a stale metadata claim from an earlier revision during independent review).
+- **[Activity 02 — Run Engine, Concurrency & Recovery](docs/codezero/activity-02-run-engine.md) (`Completed`):** Traced `executeReadiness` (`Promise.allSettled`), 13-step run execution, same-key idempotency (`200`/`201`/`202`/`409`), fail-closed verdicts, 30s lock/lease fencing, and surfaced a subtle post-creation persistence recovery path handled by lease expiration.
+- **[Activity 04 — Dependency, Quality & Privacy Audit](docs/codezero/activity-04-quality-review.md) (`Completed`):** Mapped direct runtime dependencies, HTTP error normalization (`400`/`413`/`422`/`503`/`500`), DTO secret exclusion, and noted that Code0's initial index lookup had no snapshot (falling back cleanly to local checkout inspection).
+- **[Activity 03 — SSRF Target-Security Inspection](docs/codezero/activity-03-ssrf-debugging.md) &amp; [Activity 05 — Test Coverage Inventory](docs/codezero/activity-05-test-generation.md):** Recorded static source reviews of DNS pinning, TLS SNI, 64 KB limits, and checked-in test expectations (kept honestly as `Planned` for actual runtime debugging/generation).
+
+Full verification index: [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md).
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Document status:** Approved design  
 **Implementation status:** Implemented  
-**Verification status:** Verified across 285 Vitest tests, 7/7 Playwright E2E tests, isolated Docker smoke, and live HTTPS checks
+**Verification status:** Verified across 285 Vitest tests, 8/8 Playwright E2E tests, isolated Docker smoke, and live HTTPS checks
 
 Operational commands live in [testing guide](../testing.md). This document defines what must be verified.
 
@@ -42,7 +42,7 @@ Sensitive-key rejection, no configuration values/hashes in runs or logs, no raw 
 
 Playwright tests cover registration/session restoration, service and release workflows, passing/failed/error verification, ownership isolation, origin enforcement, responsive viewports, and axe accessibility scans with keyboard dialog checks and reduced motion. Tests run serially against the compiled backend and isolated fixtures; core journeys never use fake API responses. `test:e2e` also validates mobile navigation, no horizontal overflow, and captures genuine screenshots only after workflows succeed.
 
-The suite has now executed successfully: **7/7 Playwright tests passed**, including registration/session restoration, service and release workflows, passing/failed/error verification, ownership isolation, origin enforcement, responsive viewports, and axe accessibility scans with keyboard dialog checks and reduced motion. All four viewport screenshots are genuine outputs of the successful suite. No full WCAG-compliance or production-deployment claim is inferred from these results.
+The suite has now executed successfully: **8/8 Playwright tests passed**, including registration/session restoration, service and release workflows, passing/failed/error verification, ownership isolation, origin enforcement, responsive layouts across six viewports (`360×800`, `390×844`, `768×1024`, `1024×768`, `1440×900`, `1920×1080`), light/dark theme accessibility scans (`wcag2a`/`wcag2aa`), keyboard dialog behavior, console hygiene, and reduced motion. All 31 showcase and responsive screenshots in `docs/assets/screenshots/` are genuine outputs of the suite. No full WCAG-compliance claim is inferred from automated checks alone.
 
 ### Frontend implementation tests
 
