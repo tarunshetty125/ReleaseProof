@@ -1,73 +1,165 @@
 # Bug Reports & QA Observations — Code0 Evaluation
 
-Recorded strictly from genuine Code0 (`Kimi 3.1 Pro`) extension sessions and independent source verification against `ReleaseProof` (`2026-12-18`). Extension defects are clearly separated from verified application boundary observations so reviewers can trace exactly which issues belong to Code0 tooling versus expected backend/frontend system trade-offs.
+Recorded on 2026-12-18. **Code0 is the only product under evaluation; ReleaseProof is strictly the testing environment.** Application-only `APP-OBS` entries are intentionally excluded. Existing CODE0 findings are preserved, while new retest output remains `Pending Independent Verification` rather than self-marked Passed.
+
+**Environment for every item:** macOS 27.2.1 (Build 26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / requested CodeZero (`frigga.code0`) v2.1.0 build 41 baseline, with current CLI observation `frigga.code0@2.3.4` and no build number exposed / Kimi 3.1 Pro.
 
 ---
 
-## Code0 Extension Defects & Precision Observations
+## Actual Defects
 
-### `CODE0-BUG-01` — Initial Repository-Index Snapshot Missing During Extension Query
+### CODE0-BUG-01 — Initial Repository-Index Snapshot Missing During Extension Query
 
-- **Severity:** Medium (Usability / Indexing Reliability)
-- **Area:** Code0 VS Code Extension workspace semantic index
-- **Observed In:** `docs/codezero/activity-04-quality-review.md` (`line 79`)
+- **Bug ID:** CODE0-BUG-01
+- **Title:** Initial Repository-Index Snapshot Missing During Extension Query
+- **Classification:** Actual Defect — Indexing Reliability
+- **Description:** The initial semantic repository lookup returned no indexed snapshot. Direct local-file fallback prevented a false absence claim but added investigation work and could reduce cross-file recall on larger workspaces.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
 - **Steps to Reproduce:**
-  1. Open `/Users/tarunshetty/Desktop/parakeetai/ReleaseProof` in VS Code Desktop with Code0 (`Kimi 3.1 Pro`).
-  2. Submit a broad cross-repository QA and security audit prompt right after workspace load.
-- **Expected Behaviour:** Code0 resolves semantic repository index lookups cleanly or surfaces an explicit indexing progress indicator when the workspace snapshot is still warming up.
-- **Actual Behaviour:** Code0 surfaced: _"The initial repository-index lookup had no snapshot; investigation continued with the available local checkout rather than treating absence in the index as absence in the repository."_
-- **QA Impact:** The fallback to direct local file inspection prevented false "not found" hallucinations in `ReleaseProof` (which is positive defensive behavior), but missing initial snapshots increase turn latency and could cause incomplete cross-file recall on larger monorepos if fallback reads are throttled.
-- **Status:** Open (Workaround via local file inspection verified effective).
+  1. Open the ReleaseProof workspace with Code0 ready.
+  2. Submit a broad repository QA prompt immediately after workspace load.
+  3. Compare the semantic-index result with direct workspace inspection.
+- **Expected Result:** The index is available, or Code0 clearly reports indexing progress while preserving a responsive path to local source.
+- **Actual Result:** No repository snapshot was available in the initial lookup. The response correctly continued with local source rather than claiming that files were absent.
+- **Severity:** Medium
+- **Priority:** P2
+- **Status:** Open; local-file workaround observed effective.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-BUG-01.png`._
 
-### `CODE0-DOC-01` — Stale Revision Metadata Claim Carried Over After Checkout Updated
+### CODE0-DOC-01 — Stale Revision Metadata Carried Into Updated Documentation
 
-- **Severity:** Low (Accuracy / Context Synchronization)
-- **Area:** Code0 Markdown documentation synchronization (`TC-01`)
-- **Observed In:** `docs/codezero/activity-01-architecture.md` (`line 78`) and [TC-01](./TC-01-repository-architecture.md)
+- **Bug ID:** CODE0-DOC-01
+- **Title:** Stale Revision Metadata Carried Into Updated Documentation
+- **Classification:** Actual Defect — Accuracy / Context Synchronization
+- **Description:** An earlier response reused `Implementation status: Not started` metadata from snapshot `e5cd266` after the checkout had advanced, demonstrating stale context in generated documentation.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
 - **Steps to Reproduce:**
-  1. Inspect an earlier repository snapshot (`e5cd266`) where architecture Markdown documents still carried `Implementation status: Not started` headers.
-  2. Update checkout to `77abc4d` and ask Code0 to update `docs/codezero/` against current code and docs.
-- **Expected Behaviour:** Re-read documentation headers on `77abc4d` rather than reusing stale status text from prior conversation memory.
-- **Actual Behaviour:** While Code0 accurately cited implemented `77abc4d` modules in `activity-02-run-engine.md`, it carried over an outdated `e5cd266` observation (`"Several architecture documents retain 'Implementation status: Not started' metadata"`) into `activity-01-architecture.md`.
-- **QA Impact & Resolution:** Demonstrates why independent source verification is mandatory even when AI output appears well-cited. Caught during QA grep audit (`Implementation status:`) and corrected in `docs/codezero/activity-01-architecture.md`.
+  1. Inspect architecture metadata at the earlier snapshot.
+  2. Move to the newer checkout and request updated activity documentation.
+  3. Compare generated status language with current architecture headers.
+- **Expected Result:** Current files are re-read and current `Implemented` metadata replaces the stale statement.
+- **Actual Result:** The stale statement was initially carried over. Current `docs/architecture.md:4` says `Implemented (Steps 1–10)`, and `activity-01-architecture.md:19` now scopes the old statement to `e5cd266` with an explicit correction.
+- **Severity:** Low
+- **Priority:** P3
+- **Status:** Previously verified finding; current retest evidence is recorded in TC-27 and remains Pending Independent Verification.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-DOC-01.png`._
 
-### `CODE0-FMT-01` — Generated Markdown & `.gitignore` Edits Failed Repository Prettier Checks
+### CODE0-FMT-01 — Generated Artifacts Failed Prettier and Newline Checks
 
-- **Severity:** Low (CI / Developer Experience)
-- **Area:** Automated formatting & POSIX newline hygiene
-- **Observed In:** `docs/codezero/activity-01..05.md`, `testcases/TC-*.md`, and `.gitignore`
+- **Bug ID:** CODE0-FMT-01
+- **Title:** Generated Artifacts Failed Prettier and Newline Checks
+- **Classification:** Actual Defect — CI / Developer Experience
+- **Description:** Generated Markdown edits produced Prettier failures, and a prior generated file edit omitted POSIX trailing-newline hygiene.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
 - **Steps to Reproduce:**
-  1. Allow Code0 to generate or update Markdown documentation and `.gitignore` (`.code0/*`).
-  2. Run `npm run format:check` (`prettier --check .`) immediately afterward.
-- **Expected Behaviour:** Edits preserve workspace Prettier rules (`.prettierrc.json`) and end files with a trailing newline so CI formatting gates do not break.
-- **Actual Behaviour:** Prettier checks failed on multiple Markdown files generated/edited by Code0 (including `activity-*.md` tables/spacing and `TC-05`/`09`/`14`/`15`/`24`/`25`), and appending `.code0/*` to `.gitignore` omitted a trailing newline.
-- **QA Impact & Resolution:** Formatting and trailing newlines were repaired via Prettier and re-verified (`npm run format:check` green).
+  1. Generate or update QA Markdown/CSV artifacts.
+  2. Run Prettier check on the Markdown and inspect file endings.
+  3. Record actual output rather than assuming generation is CI-ready.
+- **Expected Result:** Every Markdown file satisfies `.prettierrc.json`, and every modified Markdown/CSV file ends with a newline.
+- **Actual Result:** Earlier checks failed on multiple generated files, including TC-05, TC-09, TC-14, TC-15, TC-24, and TC-25. This package runs a testcases-scoped Prettier write/check and a separate CSV/newline validation; final evidence is recorded in TC-27.
+- **Severity:** Low
+- **Priority:** P2
+- **Status:** Previously verified finding; current package retest remains Pending Independent Verification.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-FMT-01.png`._
 
-### `CODE0-OBS-01` — TypeScript Parameter Narrowing Misread as Runtime Argument Filtering
+### CODE0-OBS-01 — TypeScript Parameter Narrowing Misread as Runtime Filtering
 
-- **Severity:** Low (Static Analysis Precision Nuance)
-- **Area:** Save-time target path validation (`TC-17`)
-- **Observed In:** [TC-17](./TC-17-ssrf-protections.md) citing `server/src/modules/release/release.service.ts` (`lines 21-29, 41, 65`) and `server/src/modules/target/target.policy.ts` (`lines 67-85`)
+- **Bug ID:** CODE0-OBS-01
+- **Title:** TypeScript Parameter Narrowing Misread as Runtime Filtering
+- **Classification:** Actual Defect — Static-Analysis Precision
+- **Description:** An earlier response incorrectly treated `target: { baseUrl: string }` as though it stripped `healthPath` and `versionPath` at runtime.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
 - **Steps to Reproduce:**
-  1. Ask Code0 to distinguish save-time vs. request-time SSRF validations across `server/src/modules/target/` and `release.service.ts`.
-- **Expected Behaviour:** Distinguish between a TypeScript structural parameter annotation (`target: { baseUrl: string }`) and what object reference is actually passed at runtime.
-- **Actual Behaviour:** Code0 wrote: _"Its local `validateTarget` passes only `baseUrl`, so save-time target-policy validation is the base URL/scenario-root check; request-path policy is rechecked when a probe URL is built."_ Inspecting the runtime calls at `release.service.ts:41` (`validateTarget(input.target, targetPolicy)`) and `line 65` confirms the complete `input.target` object reaches `validateReleaseTarget` (`target.policy.ts:67-74`), where `healthPath` and `versionPath` **are** validated at save time (`422 TARGET_NOT_ALLOWED`). (`buildTargetRequestUrl` at `target.policy.ts:81` is the caller that explicitly passes `{ baseUrl }`.)
-- **QA Impact:** Documented as a subtle static-type vs. runtime nuance; all security protections (`healthPath`/`versionPath` validation at both save time and probe time) operate strictly as designed.
+  1. Inspect `validateTarget` in `release.service.ts` and its create/update call sites.
+  2. Follow the object into `validateReleaseTarget` in `target.policy.ts`.
+  3. Compare the type annotation with actual runtime forwarding.
+- **Expected Result:** The explanation distinguishes compile-time structural typing from runtime object references and correctly locates save-time and request-time path checks.
+- **Actual Result:** Runtime calls pass the complete `input.target`; `validateReleaseTarget` validates `healthPath` and `versionPath` when present at save time and request paths are validated again when built. The corrected regression explanation is recorded in TC-27.
+- **Severity:** Low
+- **Priority:** P3
+- **Status:** Previously verified finding; corrected retest explanation remains Pending Independent Verification.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-OBS-01.png`._
 
 ---
 
-## Independent Application Boundary Observations Surfaced During Audit
+## Usability Improvements
 
-### `APP-OBS-01` — Post-Creation `finalizeRunning` Failure Relies on Lease Expiration or Startup Recovery
+These are workflow improvements derived from observed behavior, not additional defect claims.
 
-- **Type:** Documented Architecture / Fail-Safe Behavior (No Defect)
-- **Area:** `server/src/modules/run/run.service.ts` (`lines 80-125`) and `server/src/modules/run/run.repository.ts` (`lines 10, 129-171`)
-- **Observation Verified:** Individual readiness probe failures settle cleanly through `Promise.allSettled` (`readiness.engine.ts:48-68`), producing completed runs with HTTP `201`. If a transient database/network failure rejects `runs.finalizeRunning(...)` _after_ `createRunning` persists the `running` record, the request fails rather than hanging, while the release stays safely fenced under its lock token until the 30-second lease expires (`reclaimExpired` on `leaseExpiresAt <= now`) or process restart runs `recoverInterruptedAtStartup()` before listening (`server.ts:77-78`).
-- **Verified By:** Direct static source inspection of `run.service.ts` and `run.repository.ts` (companion integration test suite defined in `server/tests/integration/run-recovery.test.ts`).
+### CODE0-UX-01 — Make Index Progress and Local-Fallback State More Visible
 
-### `APP-OBS-02` — Client `Idempotency-Key` Stored in Hook State Clears on Dialog / Route Unmount
+- **Bug ID:** CODE0-UX-01
+- **Title:** Make Index Progress and Local-Fallback State More Visible
+- **Classification:** Usability Improvement
+- **Description:** Surface a persistent, concise indicator when semantic indexing is warming up and local files are being used instead.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
+- **Steps to Reproduce:** Open a large workspace and immediately ask a cross-file question while the index is unavailable.
+- **Expected Result:** The user can distinguish indexing, fallback reading, and full-index availability without interpreting tool-level details.
+- **Actual Result:** Local fallback worked, but the initial missing snapshot became visible through the investigation rather than a dedicated onboarding state verified in this assessment.
+- **Severity:** Low usability friction
+- **Priority:** P3
+- **Status:** Improvement proposed; UI presence not verified.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-UX-01.png`._
 
-- **Type:** UX / Resilience Boundary Observation (No Defect)
-- **Area:** `client/src/hooks/useRunExecution.ts` (`lines 17-27, 58-65`) and `client/src/components/runs/RunConfigurationDialog.tsx` (`lines 47-55, 118-127`)
-- **Observation Verified:** `useRunExecution` holds `idempotencyKey` in local React component state (`useState`), generating a fresh UUID on `start(...)` and reusing that same key on `retry(...)` when the dialog remains mounted after `NETWORK_ERROR`. Closing the modal or navigating away clears component state, so a subsequent run submission sends a new UUID (receiving `409 RUN_IN_PROGRESS` cleanly if the original 30-second execution lease is still active).
-- **Verified By:** Direct static source inspection of `useRunExecution.ts` and `RunConfigurationDialog.tsx` (companion component test suite defined in `client/tests/runs.test.tsx`).
+### CODE0-UX-02 — Offer a Format-and-Recheck Action for Generated Artifacts
+
+- **Bug ID:** CODE0-UX-02
+- **Title:** Offer a Format-and-Recheck Action for Generated Artifacts
+- **Classification:** Usability Improvement
+- **Description:** Provide an explicit action that runs the repository formatter on generated documentation and shows the result before a task is presented as ready.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
+- **Steps to Reproduce:** Generate multiple Markdown files and attempt to finish without a separate formatting pass.
+- **Expected Result:** A visible guided action catches style and EOF-newline issues before manual CI troubleshooting.
+- **Actual Result:** Formatting had to be invoked and reviewed as a separate terminal verification step in this assessment.
+- **Severity:** Low usability friction
+- **Priority:** P3
+- **Status:** Improvement proposed; no dedicated UI capability is claimed absent.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-UX-02.png`._
+
+---
+
+## Feature Requests
+
+These are optional capabilities that would improve future assessments. No claim is made that they are absent from every CodeZero version or configuration.
+
+### CODE0-FR-01 — Named Isolated-Chat Comparison Workflow
+
+- **Bug ID:** CODE0-FR-01
+- **Title:** Named Isolated-Chat Comparison Workflow
+- **Classification:** Feature Request
+- **Description:** Allow a QA user to launch named independent chats, run paraphrased prompts, and export a side-by-side consistency transcript with session identifiers.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
+- **Steps to Reproduce:** Prepare TC-20/TC-21 follow-up and separate-chat scenarios and look for a unified evidence workflow.
+- **Expected Result:** The tool links prompts, isolation metadata, answers, and reviewer verdicts without manual transcript assembly.
+- **Actual Result:** This assessment kept live two-turn and separate-chat verification explicitly pending; no dedicated comparison workflow was exercised.
+- **Severity:** Enhancement; no defect severity assigned
+- **Priority:** P3
+- **Status:** Requested; feasibility and existing alternatives unreviewed.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-FR-01.png`._
+
+### CODE0-FR-02 — Audit-Ready Markdown and CSV Evidence Bundle
+
+- **Bug ID:** CODE0-FR-02
+- **Title:** Audit-Ready Markdown and CSV Evidence Bundle
+- **Classification:** Feature Request
+- **Description:** Generate test records, scenario matrices, bug registers, environment metadata, and spreadsheet exports from one reviewed evidence manifest.
+- **Environment:** macOS 27.2.1 (26B131, arm64) / VS Code 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) / CodeZero requested v2.1.0 build 41; observed `frigga.code0@2.3.4` / Kimi 3.1 Pro.
+- **Steps to Reproduce:** Complete a multi-file QA assessment and prepare Excel/Google Sheets deliverables.
+- **Expected Result:** A single source of truth produces consistent Markdown/CSV counts and flags stale or contradictory statuses.
+- **Actual Result:** The package and three exports were assembled and cross-checked as separate artifacts during this task.
+- **Severity:** Enhancement; no defect severity assigned
+- **Priority:** P3
+- **Status:** Requested; no existing-feature absence is asserted.
+- **Evidence Screenshot:** _Pending capture: `evidence/screenshots/CODE0-FR-02.png`._
+
+---
+
+## Retesting & Regression
+
+All three rows remain `Pending Independent Verification` even where fresh source or command evidence exists. TC-27 contains the detailed retest and final formatter output.
+
+| Finding      | Retest evidence in this package                                                                                                                                         | Retest Status                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| CODE0-DOC-01 | Current architecture says Implemented; the old statement is explicitly scoped to `e5cd266` with a correction. New package records do not repeat it as current metadata. | `Pending Independent Verification` |
+| CODE0-FMT-01 | Prettier write/check is scoped to `testcases/*.md`; Python checks UTF-8 CSV parsing and final newlines. Actual final output is recorded in TC-27.                       | `Pending Independent Verification` |
+| CODE0-OBS-01 | Current call sites forward the complete target object; save-time health/version path checks and request-time revalidation are explained separately in TC-27.            | `Pending Independent Verification` |

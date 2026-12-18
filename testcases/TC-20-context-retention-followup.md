@@ -22,7 +22,19 @@
 
 ## Actual Code0 Response
 
-_Blocked — not yet executed in the Code0 VS Code Extension UI._
+### Single-session source baseline — Turn 1
+
+`runSchema` in `server/src/modules/run/run.model.ts` stores owner/service/release ObjectIds, a lowercase trimmed idempotency key, `running|completed` status, nullable passed/failed/error verdict, immutable release snapshot, check evidence, summary counts, started/completed timestamps, duration, lease expiry, lock token, and Mongoose timestamps. `lockToken` has `select: false`. Unique indexes cover release/idempotency key and the partial running state.
+
+`toRunDto` in `server/src/modules/run/run.mapper.ts` exposes only `id`, `release`, `status`, `verdict`, `releaseSnapshot`, `checks`, `summary`, ISO `startedAt`, nullable ISO `completedAt`, and nullable `durationMs`. It excludes owner ID, service ID, idempotency key, `leaseExpiresAt`, and `lockToken`. Submitted configuration values are not added to the release snapshot or DTO.
+
+### Single-session source baseline — Turn 2 context
+
+`recoverInterruptedAtStartup()` in `run.repository.ts` selects every `status: "running"` record regardless of lease expiry. A conditional `updateOne` by ID plus still-running status writes completed/error, three `RUN_INTERRUPTED` checks, error count 3, completion time/duration, and unsets lock/lease. `server.ts:76-78` invokes this after constructing the run module and before run index creation and `app.listen`.
+
+Ordinary `reclaimExpired(...)` is different: it requires owner, running status, and `leaseExpiresAt <= now`. `run.service.ts` calls it only while handling an expired active record during create. `GET /api/runs/:runId` calls `service.get` -> `runs.findById` and performs no recovery write. During an unexpired active run, a different idempotency key receives `409 RUN_IN_PROGRESS`; the current same-owner/same-key active path returns the existing running result with HTTP 202 instead.
+
+This is a genuine same-session source inspection addressing both prompts. It does **not** prove retention in a separately executed live two-turn Code0 chat; that interactive verification is still required.
 
 ## Relevant Source Files
 
@@ -42,5 +54,5 @@ _Pending capture (e.g., `tc-20-context-retention.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending genuine two-turn interactive execution inside the Code0 VS Code Extension UI. Per strict QA assessment rules, multi-turn conversational context retention cannot be demonstrated via single-turn file generation or simulated through another assistant.
+- **Result:** `Pending Independent Verification`
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Genuine same-session source baseline completed. Live two-turn context retention still requires interactive Code0 extension verification; no multi-chat interaction is claimed.

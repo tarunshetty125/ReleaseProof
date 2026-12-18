@@ -25,7 +25,24 @@ Both responses consistently identify:
 
 ## Actual Code0 Response
 
-_Blocked — not yet executed in the Code0 VS Code Extension UI._
+### Single-session security baseline
+
+Both paraphrased questions resolve to the same path through `packages/contracts/src/run.ts`, `run.controller.ts`, `run.service.ts`, and `errorHandler.ts`.
+
+`configurationStructureSchema` permits JSON values but limits compact UTF-8 JSON to `16 * 1024 = 16,384` bytes, depth 8, and 200 recursively counted keys. Its preprocessing rejects an own top-level dangerous key among `__proto__`, `prototype`, and `constructor`. `createRunRequestSchema` is a strict `{ configuration }` object used by `run.controller.ts`; those structural/preprocess failures become `422 VALIDATION_ERROR` through `createErrorHandler`.
+
+The controller uses the structure schema, not the full sensitive-key refinement. After owner-scoped release and idempotency lookups, `run.service.ts` calls `configurationInputSchema.parse(configuration)` for a new execution. Its recursive inspection treats dangerous segments and normalized keys matching `/password|secret|token|apikey|privatekey|credential|connectionstring/` as sensitive. A matching `ZodError` issue with `SENSITIVE_CONFIGURATION_MESSAGE` becomes `422 SENSITIVE_CONFIGURATION_REJECTED` with message `Sensitive configuration is not allowed.`
+
+Consequently, for a new run:
+
+- `{ "configuration": { "password": "abc" } }` passes the controller's structural schema but is rejected by the service with `422 SENSITIVE_CONFIGURATION_REJECTED` before `createRunning`.
+- A JSON configuration object with an own top-level `__proto__` key is rejected during controller preprocessing and surfaces as `422 VALIDATION_ERROR`.
+- Nested dangerous/sensitive key names are detected by recursive inspection and reach the service's sensitive-configuration rejection when not already rejected by preprocessing.
+- Size/depth/key-count violations produce `422 VALIDATION_ERROR` at the controller boundary.
+
+On these new-run rejection paths, no running record is created and no configuration values or hashes are persisted. An existing same-key replay returns before the service's sensitive parse, so that replay case must not be misdescribed as a new execution.
+
+This source-based comparison is consistent for both phrasings, but it is **not** a fabricated Prompt A/New Chat 1 versus Prompt B/New Chat 2 experiment. Separate fresh-chat consistency still requires interactive extension verification.
 
 ## Relevant Source Files
 
@@ -44,5 +61,5 @@ _Pending capture (e.g., `tc-21-paraphrased-comparison.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending two separate fresh interactive Code0 chat sessions (`Prompt A` and `Prompt B`) inside the VS Code Extension UI. Single-session static inspection cannot measure independent cross-chat consistency cleanly.
+- **Result:** `Pending Independent Verification`
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Genuine single-session contract/service/error-path baseline completed. Separate-chat isolation and paraphrased consistency still require interactive extension verification; no second chat was simulated.

@@ -21,7 +21,17 @@
 
 ## Actual Code0 Response
 
-_Blocked — not yet executed in the Code0 VS Code Extension UI._
+After the unsuccessful lookups in TC-22, inspection continued in the same session against real files in `server/src/modules/target/`: `target.dns.ts`, `target.errors.ts`, `target.http.ts`, `target.ip.ts`, `target.policy.ts`, `target.types.ts`, and `target.url.ts`. No nonexistent file was reused as evidence.
+
+`createTargetPolicy(config)` in `target.policy.ts:12-26` validates configuration as follows:
+
+1. When `DEMO_TARGETS_ENABLED` is true, it calls `parseTargetBaseUrl(config.DEMO_TARGET_BASE_URL, "demo")`. The demo parser in `target.url.ts` requires HTTP, explicit port 5000, hostname `backend` or `localhost`, and the general URL/path restrictions.
+2. The parsed demo `basePath` must equal exactly `/internal/demo-targets`; otherwise `createTargetPolicy` throws `TargetError("TARGET_NOT_ALLOWED", "Demo target base URL is not allowed.")`.
+3. When demo is disabled, `demo` is undefined and `createTargetPolicy` does not parse that demo base. Separately, `env.ts` still applies `z.url()` to `DEMO_TARGET_BASE_URL`.
+4. Every `ALLOWED_PUBLIC_TARGET_BASE_URLS` entry is mapped through `parseTargetBaseUrl(entry, "public")`. Public entries require HTTPS, default/explicit port 443, valid host/path/IP rules, and no credentials/query/fragment. The environment comma parser trims entries and produces an empty array by default, so no public base is allowlisted unless configured.
+5. Parsing failures propagate as `TargetError`; no partially accepted policy is returned. `validateTargetConfiguration(config)` simply invokes `createTargetPolicy(config)` so `env.ts` can surface invalid target configuration during environment parsing.
+
+This is a genuine same-session recovery onto real source after a failed file lookup. Repeating the exact sequential failure/recovery interaction in a fresh interactive Code0 chat remains necessary for independent UI verification.
 
 ## Relevant Source Files
 
@@ -39,5 +49,5 @@ _Pending capture (e.g., `tc-23-recovery-after-failure.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Blocked`
-- **Defect / Observation:** Blocked pending sequential interactive execution inside the Code0 VS Code Extension UI immediately following TC-22. Recovery after a failed lookup depends on the preceding interactive failure turn.
+- **Result:** `Pending Independent Verification`
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Same-session recovery from missing files to real target-policy source was completed. Independent sequential UI reproduction remains pending.
