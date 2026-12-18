@@ -1,4 +1,6 @@
-import { ChevronDown, Menu, ShieldCheck } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
+
+import logoMark from "@/assets/logo-mark.png";
 
 import { useAuth } from "@/hooks/useAuth.js";
 import { Breadcrumbs } from "./Breadcrumbs.js";
@@ -34,7 +36,11 @@ export function AppHeader({
         <Menu className="h-5 w-5" />
       </Button>
       <div className="lg:hidden">
-        <ShieldCheck className="h-5 w-5" />
+        <img
+          src={logoMark}
+          alt="ReleaseProof"
+          className="h-7 w-7 shrink-0 rounded-md object-cover"
+        />
       </div>
       <SidebarCollapseButton collapsed={collapsed} onToggle={onToggle} />
       <div className="min-w-0 flex-1">

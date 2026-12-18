@@ -5,9 +5,10 @@ import {
   LayoutDashboard,
   LogOut,
   PackageCheck,
-  ShieldCheck,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+
+import logoMark from "@/assets/logo-mark.png";
 
 import { useAuth } from "@/hooks/useAuth.js";
 import { cn } from "@/lib/utils.js";
@@ -89,9 +90,11 @@ export function SidebarFrame({
       )}
     >
       <div className={cn("mb-6 flex items-center gap-2.5 px-1", collapsed && "justify-center")}>
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-surface">
-          <ShieldCheck className="h-4 w-4" />
-        </div>
+        <img
+          src={logoMark}
+          alt={collapsed ? "ReleaseProof" : ""}
+          className="h-8 w-8 shrink-0 rounded-md object-cover shadow-xs"
+        />
         {!collapsed && (
           <div>
             <p className="text-sm font-semibold">ReleaseProof</p>

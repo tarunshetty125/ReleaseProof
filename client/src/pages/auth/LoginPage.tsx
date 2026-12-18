@@ -1,6 +1,6 @@
-import { ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
+import logoMark from "@/assets/logo-mark.png";
 import { AuthForm } from "@/components/auth/AuthForm.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card.js";
 import { useAuth } from "@/hooks/useAuth.js";
@@ -13,9 +13,11 @@ export function LoginPage() {
     <div className="grid min-h-screen place-items-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-foreground text-surface">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+          <img
+            src={logoMark}
+            alt=""
+            className="h-11 w-11 shrink-0 rounded-lg object-cover shadow-sm"
+          />
           <div>
             <h1 className="text-xl font-semibold">ReleaseProof</h1>
             <p className="text-sm text-muted-foreground">Evidence before exposure.</p>
