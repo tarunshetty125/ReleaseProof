@@ -59,6 +59,9 @@ export function createRunService(
       if (active !== null) {
         const now = new Date();
         if (active.leaseExpiresAt === undefined || active.leaseExpiresAt > now) {
+          if (active.ownerId === ownerId && active.idempotencyKey === idempotencyKey) {
+            return completedResult(active);
+          }
           throw new ApiError(
             409,
             "RUN_IN_PROGRESS",
