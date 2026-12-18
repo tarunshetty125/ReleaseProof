@@ -1,76 +1,190 @@
-# ReleaseProof
+<p align="center">
+  <a href="https://releaseproofcode0.duckdns.org">
+    <img src="docs/assets/hero-banner.png" alt="ReleaseProof — Evidence before exposure" width="100%" />
+  </a>
+</p>
 
-**Evidence before exposure.**
+<h1 align="center">ReleaseProof</h1>
 
-I built **ReleaseProof** to solve a recurring deployment headache: making sure a service release is actually healthy, running the expected build version, and configured cleanly _before_ routing production traffic to it. Instead of relying on manual checklists or guesswork, each release binds an explicit deployment target contract and runs deterministic verification checks that leave behind immutable run evidence.
+<p align="center">
+  <strong>Evidence before exposure.</strong><br />
+  A full-stack TypeScript release readiness and verification platform that validates deployment targets before production traffic arrives.
+</p>
 
-- **Repository:** <https://github.com/tarunshetty125/ReleaseProof>
-- **Live Demo (HTTPS):** <https://releaseproofcode0.duckdns.org>
+<p align="center">
+  <a href="https://releaseproofcode0.duckdns.org"><img src="https://img.shields.io/badge/Live_Demo-HTTPS_Online-16a34a?style=flat-square&logo=letsencrypt&logoColor=white" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Node.js-24_LTS-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 24" />
+  <img src="https://img.shields.io/badge/TypeScript-6.0_Strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/React-19_%2B_shadcn%2Fui-09090b?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Express-5.x-27272a?style=flat-square&logo=express&logoColor=white" alt="Express 5" />
+  <img src="https://img.shields.io/badge/MongoDB-Atlas_%2F_Mongoose-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/Tests-285_Vitest_%2B_Playwright-2563eb?style=flat-square" alt="Tests" />
+</p>
+
+<p align="center">
+  <a href="https://releaseproofcode0.duckdns.org">Live Application</a> ·
+  <a href="#how-it-works">How It Works</a> ·
+  <a href="#product-walkthrough">Visual Walkthrough</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#running-locally">Running Locally</a> ·
+  <a href="docs/deployment.md">Deployment Guide</a>
+</p>
 
 ---
 
-## Why I Built It & How It Works
+## Why ReleaseProof Exists
 
-When shipping services across `development`, `staging`, and `production`, teams often hit subtle drift: an endpoint still answers `200`, or the deployed artifact tag didn't update, or a required runtime config key is missing.
+When shipping backend services across `development`, `staging`, and `production`, manual pre-release checks miss subtle failures: an endpoint returns `200` on an old build, a version field drifts from the tag you meant to ship, or an environment variable is missing right before cutover.
 
-ReleaseProof enforces a clean verification gate:
-
-1. **Register a service** under your authenticated account (`checkout-api`, `billing-worker`, etc.).
-2. **Create a release contract** specifying the environment, expected semantic version, target `baseUrl`, health path/status (`200–399`), version endpoint/JSON field, and required runtime config key names.
-3. **Trigger verification checks** with non-secret runtime configuration values (evaluated in memory, never saved to MongoDB or logged).
-4. **Inspect deterministic evidence** (`passed`, `failed`, or `error`) backed by an immutable target snapshot — zero AI guessing on release readiness.
+I built **ReleaseProof** around a single principle: **treat readiness as deterministic, inspectable evidence rather than a guess.** Every release binds an explicit deployment contract, probes live targets through SSRF-hardened backend transport, checks runtime configuration presence without ever persisting secret values, and locks the outcome in an immutable historical run record.
 
 ---
 
-## Core Features
+## How It Works
 
-- **Cookie Auth & Tenant Isolation:** Registration, login, logout, and session restoration via HTTP-only HS256 JWT cookies, strict `Origin` header validation against CSRF, rate-limited auth routes, and owner-scoped queries (`404` for unowned resources).
-- **SSRF-Hardened Target Probing:** Rejects unlisted base URLs, validates DNS lookups against private/loopback/link-local/reserved IPs, pins resolved IPs per TLS request, blocks HTTP redirects, and enforces a 4-second check deadline with a 64 KB response size cap.
-- **Concurrent & Crash-Safe Run Lifecycle:** Enforces one active run per release via MongoDB unique partial indexes, UUID `Idempotency-Key` deduplication (`201`/`200`/`202`/`409`), 30-second execution leases, fenced conditional finalization, and startup crash recovery.
-- **Modern Dashboard (`shadcn/ui` + Light/Dark Themes):** Built with React 19, Tailwind CSS v4, Radix primitives, Lucide icons, and Sonner notifications — featuring collapsible desktop navigation, mobile `Sheet` drawer, real status distribution bars, probe URL preview tabs, and detailed check cards.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>1. Services &amp; Explicit Target Contracts</h3>
+      <p>Register services under owner-isolated accounts, then bind each release to an environment, expected semantic version, health path/status (<code>200–399</code>), version endpoint/JSON field, and required runtime config key names.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>2. SSRF-Hardened Backend Transport</h3>
+      <p>Targets are matched against strict server-side allowlists, resolved via DNS while rejecting private/loopback/reserved IPs, pinned to resolved IP addresses over TLS, blocked from following redirects, and bounded to <code>4s</code> / <code>64 KB</code>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>3. Deterministic Readiness Verdict</h3>
+      <p>Executes <strong>Health</strong> and <strong>Version</strong> HTTP probes concurrently alongside <strong>Required Configuration</strong> key presence checks. Outcomes strictly resolve to <code>passed</code>, <code>failed</code>, or <code>error</code> with zero AI guesswork.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>4. Crash-Safe &amp; Idempotent Runs</h3>
+      <p>Enforces one active run per release using MongoDB unique partial indexes, UUID <code>Idempotency-Key</code> deduplication (<code>201</code>/<code>200</code>/<code>202</code>/<code>409</code>), 30-second execution leases, fenced conditional updates, and startup recovery.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Tech Stack
+## Product Walkthrough
 
-- **Database:** MongoDB + Mongoose (`releaseproof_prod` on MongoDB Atlas in production; isolated `mongodb-memory-server` in automated tests)
-- **Backend:** Node.js 24 LTS, Express.js 5, strict TypeScript 6, Zod, Pino, Helmet, `express-rate-limit`
-- **Frontend:** React 19, Vite 8, TypeScript 6, Tailwind CSS 4, shadcn/ui (`Radix Dialog`, `DropdownMenu`, `Tooltip`, `Slot`), Lucide React, React Router DOM, Axios, Sonner
-- **Shared Contracts:** `@releaseproof/contracts` npm workspace sharing Zod request, response, DTO, and error schemas between backend and frontend
-- **Testing & QA:** Vitest, React Testing Library, Supertest, Playwright (Chromium), `@axe-core/playwright`, ESLint, Prettier
-- **Deployment:** Docker, Docker Compose, Nginx (`1.27-alpine`), AWS EC2 (Ubuntu), DuckDNS, Let's Encrypt Certbot
+### Light & Dark Themes
+
+Full system-coherent theme support persisted across sessions (`ThemeProvider` + WCAG AA contrast tokens verified via `@axe-core/playwright`).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/dashboard-1440x900.png" alt="Dashboard — Light Mode" />
+      <br /><sub><strong>Overview Dashboard (Light)</strong> — Real KPI totals, readiness breakdown &amp; activity</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/06-dashboard-dark-1440x900.png" alt="Dashboard — Dark Mode" />
+      <br /><sub><strong>Overview Dashboard (Dark)</strong> — Obsidian surfaces with semantic status accents</sub>
+    </td>
+  </tr>
+</table>
+
+### Authentication & Mobile Experience
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/02-login-dark-1440x900.png" alt="Login Page — Dark Mode" />
+      <br /><sub><strong>Sign In</strong> — HTTP-only cookie auth with explicit security guarantees</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/08-mobile-navigation-sheet-360x800.png" alt="Mobile Navigation Sheet" />
+      <br /><sub><strong>Responsive Mobile Shell (360×800)</strong> — Radix <code>Sheet</code> navigation &amp; stacked tables</sub>
+    </td>
+  </tr>
+</table>
+
+### Target Contracts, Verification Dialog & Immutable Evidence
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/17-release-detail-probe-preview-1440x900.png" alt="Release Probe Preview Tab" />
+      <br /><sub><strong>Release Contract &amp; Probe Preview</strong> — Inspect exact endpoints and transport guards</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/19-run-configuration-dialog-1440x900.png" alt="Run Configuration Dialog" />
+      <br /><sub><strong>Execution-Only Runtime Input</strong> — Config values are checked in memory, never saved</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/20-run-evidence-passed-light-1440x900.png" alt="Run Evidence Passed" />
+      <br /><sub><strong>Passed Verdict</strong> — <code>HEALTH_OK</code>, <code>VERSION_OK</code> &amp; <code>CONFIGURATION_OK</code></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshots/22-run-evidence-failed-1440x900.png" alt="Run Evidence Failed" />
+      <br /><sub><strong>Failed / Error Verdicts</strong> — Preserves exact failure codes &amp; immutable snapshot</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Browse All 31 Playwright UI Captures (Services, Releases, Viewports &amp; Error States)</strong></summary>
+
+| Flow                               | Screenshots                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auth &amp; Onboarding**          | [`01-login-light`](docs/assets/screenshots/01-login-light-1440x900.png) · [`02-login-dark`](docs/assets/screenshots/02-login-dark-1440x900.png) · [`03-register-light`](docs/assets/screenshots/03-register-light-1440x900.png) · [`04-login-mobile`](docs/assets/screenshots/04-login-mobile-390x844.png) · [`05-dashboard-empty`](docs/assets/screenshots/05-dashboard-empty-1440x900.png)                                                                              |
+| **Responsive Dashboard Viewports** | [`360×800`](docs/assets/screenshots/dashboard-360x800.png) · [`390×844`](docs/assets/screenshots/dashboard-390x844.png) · [`768×1024`](docs/assets/screenshots/dashboard-768x1024.png) · [`1024×768`](docs/assets/screenshots/dashboard-1024x768.png) · [`1440×900`](docs/assets/screenshots/dashboard-1440x900.png) · [`1920×1080`](docs/assets/screenshots/dashboard-1920x1080.png)                                                                                     |
+| **Shell Controls**                 | [`collapsed-sidebar`](docs/assets/screenshots/07-dashboard-sidebar-collapsed-1440x900.png) · [`mobile-sheet`](docs/assets/screenshots/08-mobile-navigation-sheet-360x800.png) · [`user-dropdown`](docs/assets/screenshots/25-user-menu-dropdown-1440x900.png)                                                                                                                                                                                                             |
+| **Services Lifecycle**             | [`list`](docs/assets/screenshots/09-services-list-1440x900.png) · [`create`](docs/assets/screenshots/10-service-create-1440x900.png) · [`detail`](docs/assets/screenshots/11-service-detail-1440x900.png) · [`edit`](docs/assets/screenshots/12-service-edit-1440x900.png)                                                                                                                                                                                                |
+| **Releases &amp; Targets**         | [`list`](docs/assets/screenshots/13-releases-list-1440x900.png) · [`mobile-list`](docs/assets/screenshots/14-releases-list-mobile-360x800.png) · [`create`](docs/assets/screenshots/15-release-create-1440x900.png) · [`contract-tab`](docs/assets/screenshots/16-release-detail-contract-1440x900.png) · [`probe-tab`](docs/assets/screenshots/17-release-detail-probe-preview-1440x900.png) · [`edit`](docs/assets/screenshots/18-release-edit-1440x900.png)            |
+| **Run Verdicts &amp; 404**         | [`dialog`](docs/assets/screenshots/19-run-configuration-dialog-1440x900.png) · [`passed-light`](docs/assets/screenshots/20-run-evidence-passed-light-1440x900.png) · [`passed-dark`](docs/assets/screenshots/21-run-evidence-passed-dark-1440x900.png) · [`failed`](docs/assets/screenshots/22-run-evidence-failed-1440x900.png) · [`error`](docs/assets/screenshots/23-run-evidence-error-1440x900.png) · [`404`](docs/assets/screenshots/24-not-found-404-1440x900.png) |
+
+</details>
 
 ---
 
 ## Architecture
 
-The codebase uses a modular-monolith workspace layout (`client`, `server`, `packages/contracts`):
+ReleaseProof uses a strict TypeScript modular-monolith npm workspace (`client`, `server`, `packages/contracts`):
 
 ```text
 Browser (React 19 + shadcn/ui + Tailwind CSS v4)
-      │  HTTPS / REST + HTTP-only JWT cookie + Origin check
+      │  HTTPS / REST + HTTP-only JWT cookie + Origin header
       ▼
-Nginx Reverse Proxy (client container · TLS 1.2/1.3 · blocks /internal -> 404)
+Nginx Reverse Proxy (frontend container · TLS 1.2/1.3 · /internal -> 404)
       │  Internal Docker network (/api/*)
       ▼
-Express Modular Monolith (server container · Node 24 non-root)
+Express Modular Monolith (backend container · Node 24 non-root)
   ├── auth & user modules        (bcrypt + HS256 cookie sessions)
   ├── service & release modules  (owner-scoped CRUD + target contract binding)
   ├── target module              (URL allowlist, DNS lookup, IP pinning, HTTPS probe)
-  ├── readiness engine           (concurrent health + version, config check, verdict)
-  └── run module                 (partial unique active lock, idempotency, lease recovery)
+  ├── readiness engine           (concurrent health + version, config presence, verdict)
+  └── run module                 (unique partial active lock, idempotency, lease recovery)
       │  Mongoose over TLS
       ▼
 MongoDB / MongoDB Atlas
 ```
 
-Deeper technical notes live in [`docs/`](docs/):
+### Technical Stack
 
-- [Architecture Overview](docs/architecture.md) & [System Design](docs/architecture/system-design.md)
-- [API Contracts](docs/api.md) & [Database Design](docs/database.md)
-- [Security Threat Model](docs/security/threat-model.md) & [Implementation Guardrails](docs/implementation-guardrails.md)
-- [Frontend Design](docs/frontend-design.md) & [Testing Guide](docs/testing.md)
-- [Deployment Guide](docs/deployment.md)
+| Layer                | Technologies                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Database**         | MongoDB, Mongoose (`releaseproof_prod` on MongoDB Atlas; `mongodb-memory-server` in tests)                                         |
+| **Backend**          | Node.js 24 LTS, Express.js 5, strict TypeScript 6, Zod, Pino, Helmet, `express-rate-limit`                                         |
+| **Frontend**         | React 19, Vite 8, TypeScript 6, Tailwind CSS 4, shadcn/ui (Radix Dialog, DropdownMenu, Tooltip, Slot), Lucide icons, Axios, Sonner |
+| **Contracts**        | `@releaseproof/contracts` workspace sharing Zod validation, DTOs, and error schemas across client and server                       |
+| **Testing &amp; QA** | Vitest, React Testing Library, Supertest, Playwright (Chromium), `@axe-core/playwright`, ESLint, Prettier                          |
+| **Infrastructure**   | Docker, Docker Compose, Nginx (`1.27-alpine`), AWS EC2 (Ubuntu), DuckDNS, Let's Encrypt Certbot                                    |
+
+### Canonical Documentation
+
+| Guide                                                                                                        | Focus                                                            |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [Architecture](docs/architecture.md) &amp; [System Design](docs/architecture/system-design.md)               | Workspace boundaries, trust zones, ADRs                          |
+| [API Reference](docs/api.md)                                                                                 | Auth, services, releases, runs, status semantics &amp; envelopes |
+| [Database Design](docs/database.md)                                                                          | Schemas, partial unique indexes, lease &amp; fencing invariants  |
+| [Security Threat Model](docs/security/threat-model.md) &amp; [Guardrails](docs/implementation-guardrails.md) | SSRF, CSRF Origin checks, secret hygiene                         |
+| [Frontend Design](docs/frontend-design.md) &amp; [Testing Guide](docs/testing.md)                            | UI tokens, accessibility checks, test suites                     |
+| [Deployment Guide](docs/deployment.md)                                                                       | EC2, Docker Compose, Nginx, DuckDNS, Certbot &amp; Atlas setup   |
 
 ---
 
@@ -78,101 +192,62 @@ Deeper technical notes live in [`docs/`](docs/):
 
 ### Prerequisites
 
-- **Node.js** `24 LTS` (`>=24 <25`) and **npm** `11` (`>=11 <12`)
-- **MongoDB** running locally for `npm run dev` (Vitest integration tests and Playwright E2E spin up `mongodb-memory-server` automatically)
+- **Node.js** `24 LTS` (`>=24 <25`) &amp; **npm** `11` (`>=11 <12`)
+- **MongoDB** running locally for `npm run dev` (Vitest integration tests and Playwright E2E start isolated `mongodb-memory-server` instances automatically)
 
-### 1. Clone & Install
+### Setup &amp; Development
 
 ```sh
 git clone https://github.com/tarunshetty125/ReleaseProof.git
 cd ReleaseProof
 npm ci
-```
 
-### 2. Configure Environment
-
-```sh
 cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-Update `server/.env` for your local setup (`APP_ORIGIN=http://127.0.0.1:5173`, `MONGODB_URI=mongodb://127.0.0.1:27017/releaseproof`, random 32+ character `JWT_SECRET`, and `DEMO_TARGETS_ENABLED=true`).
-
-### 3. Start Dev Servers
+Configure `server/.env` with `APP_ORIGIN=http://127.0.0.1:5173`, `MONGODB_URI=mongodb://127.0.0.1:27017/releaseproof`, a 32+ character `JWT_SECRET`, and `DEMO_TARGETS_ENABLED=true`, then start:
 
 ```sh
 npm run dev
 ```
 
-This builds `@releaseproof/contracts` and runs the contracts watcher, Express API (`http://127.0.0.1:5000`), and Vite frontend (`http://127.0.0.1:5173`).
+Frontend serves at `http://127.0.0.1:5173` and proxies `/api` to `http://127.0.0.1:5000`.
 
-### 4. Verify & Build
+### Quality Gates &amp; Tests
 
 ```sh
 npm run format:check
 npm run typecheck
 npm run lint
-npm test          # 285 Vitest tests (17 client, 181 server, 87 contracts)
+npm test          # 285 Vitest tests (17 client + 181 server + 87 contracts)
 npm run build
 ```
 
-For real end-to-end browser, accessibility, and responsive verification:
+Playwright end-to-end &amp; WCAG accessibility verification:
 
 ```sh
 npx playwright install --with-deps chromium
-npm run test:e2e  # 8/8 Playwright tests across Chromium viewports and light/dark themes
+npm run test:e2e
 ```
 
 ---
 
-## Screenshots
+## Code0 Assessment Records
 
-Every screenshot below is captured directly from the running app via Playwright (`docs/assets/screenshots/`).
-
-### Dashboard (Light & Dark Modes)
-
-![ReleaseProof Dashboard — Light Mode](docs/assets/screenshots/dashboard-1440x900.png)
-
-![ReleaseProof Dashboard — Dark Mode](docs/assets/screenshots/06-dashboard-dark-1440x900.png)
-
-### Running Checks & Evidence View
-
-![Run Readiness Dialog](docs/assets/screenshots/19-run-configuration-dialog-1440x900.png)
-
-![Passed Verification Evidence — Dark Mode](docs/assets/screenshots/21-run-evidence-passed-dark-1440x900.png)
-
-<details>
-<summary>Full Gallery (31 Captures): Auth, Services, Releases, Probe Preview, Failed/Error Verdicts & Mobile</summary>
-
-| Flow                                                           | Captures                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login (Light / Dark / Mobile)                                  | [`01-login-light-1440x900.png`](docs/assets/screenshots/01-login-light-1440x900.png) · [`02-login-dark-1440x900.png`](docs/assets/screenshots/02-login-dark-1440x900.png) · [`04-login-mobile-390x844.png`](docs/assets/screenshots/04-login-mobile-390x844.png)                                                                                                                                                                                                                                                                                                                                                              |
-| Sign Up & Empty Dashboard                                      | [`03-register-light-1440x900.png`](docs/assets/screenshots/03-register-light-1440x900.png) · [`05-dashboard-empty-1440x900.png`](docs/assets/screenshots/05-dashboard-empty-1440x900.png)                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Shell States (Collapsed Sidebar / Mobile Sheet / Menu)         | [`07-dashboard-sidebar-collapsed-1440x900.png`](docs/assets/screenshots/07-dashboard-sidebar-collapsed-1440x900.png) · [`08-mobile-navigation-sheet-360x800.png`](docs/assets/screenshots/08-mobile-navigation-sheet-360x800.png) · [`25-user-menu-dropdown-1440x900.png`](docs/assets/screenshots/25-user-menu-dropdown-1440x900.png)                                                                                                                                                                                                                                                                                        |
-| Responsive Viewports (`360` / `390` / `768` / `1024` / `1920`) | [`dashboard-360x800.png`](docs/assets/screenshots/dashboard-360x800.png) · [`dashboard-390x844.png`](docs/assets/screenshots/dashboard-390x844.png) · [`dashboard-768x1024.png`](docs/assets/screenshots/dashboard-768x1024.png) · [`dashboard-1024x768.png`](docs/assets/screenshots/dashboard-1024x768.png) · [`dashboard-1920x1080.png`](docs/assets/screenshots/dashboard-1920x1080.png)                                                                                                                                                                                                                                  |
-| Services                                                       | [`09-services-list-1440x900.png`](docs/assets/screenshots/09-services-list-1440x900.png) · [`10-service-create-1440x900.png`](docs/assets/screenshots/10-service-create-1440x900.png) · [`11-service-detail-1440x900.png`](docs/assets/screenshots/11-service-detail-1440x900.png) · [`12-service-edit-1440x900.png`](docs/assets/screenshots/12-service-edit-1440x900.png)                                                                                                                                                                                                                                                   |
-| Releases & Target Contracts                                    | [`13-releases-list-1440x900.png`](docs/assets/screenshots/13-releases-list-1440x900.png) · [`14-releases-list-mobile-360x800.png`](docs/assets/screenshots/14-releases-list-mobile-360x800.png) · [`15-release-create-1440x900.png`](docs/assets/screenshots/15-release-create-1440x900.png) · [`16-release-detail-contract-1440x900.png`](docs/assets/screenshots/16-release-detail-contract-1440x900.png) · [`17-release-detail-probe-preview-1440x900.png`](docs/assets/screenshots/17-release-detail-probe-preview-1440x900.png) · [`18-release-edit-1440x900.png`](docs/assets/screenshots/18-release-edit-1440x900.png) |
-| Passed / Failed / Error Runs & 404                             | [`20-run-evidence-passed-light-1440x900.png`](docs/assets/screenshots/20-run-evidence-passed-light-1440x900.png) · [`22-run-evidence-failed-1440x900.png`](docs/assets/screenshots/22-run-evidence-failed-1440x900.png) · [`23-run-evidence-error-1440x900.png`](docs/assets/screenshots/23-run-evidence-error-1440x900.png) · [`24-not-found-404-1440x900.png`](docs/assets/screenshots/24-not-found-404-1440x900.png)                                                                                                                                                                                                       |
-
-</details>
-
----
-
-## Code0 Assessment Documentation
-
-Structured activity files for the **Code0** (`frigga.code0`) VS Code extension workflow live in [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md) and [`docs/codezero/`](docs/codezero/):
+Activity records for the **Code0** (`frigga.code0`) VS Code extension workflow live in [`docs/assessment/code0-activity-log.md`](docs/assessment/code0-activity-log.md) and [`docs/codezero/`](docs/codezero/):
 
 - [Activity 01 — Architecture Understanding](docs/codezero/activity-01-architecture.md)
-- [Activity 02 — Run Engine & Idempotency](docs/codezero/activity-02-run-engine.md)
+- [Activity 02 — Run Engine &amp; Idempotency](docs/codezero/activity-02-run-engine.md)
 - [Activity 03 — SSRF Debugging](docs/codezero/activity-03-ssrf-debugging.md)
 - [Activity 04 — Quality Review](docs/codezero/activity-04-quality-review.md)
-- [Activity 05 — Test Generation & Verification](docs/codezero/activity-05-test-generation.md)
+- [Activity 05 — Test Generation &amp; Verification](docs/codezero/activity-05-test-generation.md)
 
 ---
 
 ## Known Limitations
 
-- **Single backend replica & synchronous execution:** Runs execute synchronously inside one backend process (`TRUST_PROXY_HOPS=1`) without distributed job queues or Redis.
-- **Explicit target allowlists & three checks:** Verification is scoped to allowlisted HTTPS targets and checks HTTP health, expected version matching, and non-secret configuration key presence only.
-- **Cookie session without revocation store:** JWT cookies use a 2-hour TTL; logout clears the browser cookie without maintaining a server-side token blocklist.
-- **Client bundle splitting & accessibility testing scope:** Pages currently ship in one minified Vite bundle (`~695 kB` raw / `~210 kB` gzip), and automated `@axe-core/playwright` checks supplement rather than replace manual assistive-technology testing.
+- **Single backend replica:** Synchronous verification execution assumes one backend process (`TRUST_PROXY_HOPS=1`) without Redis or external worker queues.
+- **Explicit target allowlists:** Probes only run against allowlisted HTTPS targets (or controlled local demo targets) across three fixed checks (health, version, required config presence).
+- **Cookie TTL without token revocation store:** HTTP-only JWT cookies expire after 2 hours; logout clears the browser cookie without a server-side blocklist.
+- **Single-chunk client build &amp; automated a11y scope:** Pages bundle into one JS chunk (`~695 kB` raw / `~210 kB` gzip), and `@axe-core/playwright` checks supplement manual screen-reader evaluation.
