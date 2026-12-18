@@ -12,9 +12,17 @@ export function Skeleton({ className }: { className?: string }) {
 export function TableSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-3" aria-label="Loading content" role="status">
-      {Array.from({ length: rows }, (_, index) => (
-        <Skeleton key={index} className="h-14 w-full" />
-      ))}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+      <div className="space-y-2 rounded-lg border border-border bg-surface p-4">
+        {Array.from({ length: rows }, (_, index) => (
+          <Skeleton key={index} className="h-12 w-full" />
+        ))}
+      </div>
       <span className="sr-only">Loading content</span>
     </div>
   );

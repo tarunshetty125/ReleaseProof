@@ -1,10 +1,11 @@
 import { loginRequestSchema, registerRequestSchema } from "@releaseproof/contracts";
-import { Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { ApiClientError } from "@/api/axios.js";
-import { Button } from "@/components/ui/button.js";
 import { FormField } from "@/components/common/FormField.js";
+import { Alert, AlertDescription } from "@/components/ui/alert.js";
+import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 
 interface AuthFormProps {
@@ -34,9 +35,9 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
     setSubmitting(true);
     try {
       await onSubmit({ ...(mode === "register" ? { name } : {}), email, password });
-    } catch (error) {
+    } catch (caught) {
       setError(
-        error instanceof ApiClientError ? error.message : "Unable to continue. Please try again.",
+        caught instanceof ApiClientError ? caught.message : "Unable to continue. Please try again.",
       );
       setPassword("");
     } finally {
@@ -53,6 +54,7 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             autoComplete="name"
+            placeholder="Alex Rivera"
             required
             maxLength={80}
           />
@@ -65,6 +67,7 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
+          placeholder="engineer@company.com"
           required
         />
       </FormField>
@@ -76,6 +79,7 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
+            placeholder="••••••••••••"
             required
             className="pr-11"
           />
@@ -83,21 +87,23 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-1 top-0.5"
+            className="absolute top-0 right-0.5"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
           </Button>
         </div>
       </FormField>
       {error !== null && (
-        <p
-          role="alert"
-          className="rounded-md bg-destructive-subtle px-3 py-2 text-sm text-destructive"
-        >
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertDescription className="mt-0 text-sm">{error}</AlertDescription>
+        </Alert>
       )}
       <Button type="submit" className="w-full" disabled={submitting}>
         {submitting ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}

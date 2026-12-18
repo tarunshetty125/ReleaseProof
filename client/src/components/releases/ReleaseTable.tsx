@@ -1,61 +1,108 @@
 import type { ReleaseDto } from "@releaseproof/contracts";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/common/StatusBadge.js";
+import { Badge } from "@/components/ui/badge.js";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table.js";
+
+function formatTargetHost(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).host;
+  } catch {
+    return rawUrl;
+  }
+}
 
 export function ReleaseTable({ releases }: { releases: ReleaseDto[] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-surface-subtle text-xs text-muted-foreground">
-          <tr>
-            <th className="px-4 py-3 font-medium">Version</th>
-            <th className="hidden px-4 py-3 font-medium md:table-cell">Service</th>
-            <th className="hidden px-4 py-3 font-medium sm:table-cell">Environment</th>
-            <th className="px-4 py-3 font-medium">Readiness</th>
-            <th className="hidden px-4 py-3 font-medium lg:table-cell">Latest run</th>
-            <th className="px-4 py-3 text-right font-medium">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {releases.map((release) => (
-            <tr
-              key={release.id}
-              className="border-t border-border transition-colors hover:bg-surface-subtle"
-            >
-              <td className="px-4 py-3 font-mono text-xs font-medium">
+    <Table>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead>Version</TableHead>
+          <TableHead className="hidden md:table-cell">Service</TableHead>
+          <TableHead className="hidden sm:table-cell">Environment</TableHead>
+          <TableHead className="hidden xl:table-cell">Target</TableHead>
+          <TableHead>Readiness</TableHead>
+          <TableHead className="hidden lg:table-cell">Latest run</TableHead>
+          <TableHead className="text-right">Action</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {releases.map((release) => (
+          <TableRow key={release.id}>
+            <TableCell className="font-mono text-xs font-medium">
+              <Link
+                to={`/releases/${release.id}`}
+                className="text-foreground hover:text-primary-text hover:underline"
+              >
+                {release.version}
+              </Link>
+              <p className="mt-1 font-sans text-xs text-muted-foreground md:hidden">
+                {release.service.name} · <span className="capitalize">{release.environment}</span>
+              </p>
+            </TableCell>
+            <TableCell className="hidden font-medium text-foreground md:table-cell">
+              <Link
+                to={`/services/${release.service.id}`}
+                className="hover:text-primary-text hover:underline"
+              >
+                {release.service.name}
+              </Link>
+            </TableCell>
+            <TableCell className="hidden sm:table-cell">
+              <Badge variant="default" className="capitalize">
+                {release.environment}
+              </Badge>
+            </TableCell>
+            <TableCell className="hidden max-w-52 truncate font-mono text-xs text-muted-foreground xl:table-cell">
+              <span className="inline-flex items-center gap-1.5">
+                <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{formatTargetHost(release.target.baseUrl)}</span>
+              </span>
+            </TableCell>
+            <TableCell>
+              <StatusBadge status={release.verificationStatus} />
+            </TableCell>
+            <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
+              {release.latestRun === null ? (
+                "No runs"
+              ) : (
+                <Link
+                  to={`/runs/${release.latestRun.id}`}
+                  className="inline-flex items-center gap-1 text-foreground hover:text-primary-text hover:underline"
+                >
+                  {new Date(release.latestRun.startedAt).toLocaleString()}
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              )}
+            </TableCell>
+            <TableCell className="text-right">
+              <div className="inline-flex items-center gap-3 text-xs">
                 <Link
                   to={`/releases/${release.id}`}
-                  className="text-foreground hover:text-primary hover:underline"
+                  className="text-muted-foreground hover:text-foreground hover:underline"
                 >
-                  {release.version}
+                  Inspect
                 </Link>
-                <p className="mt-1 font-sans text-xs text-muted-foreground md:hidden">
-                  {release.service.name}
-                </p>
-              </td>
-              <td className="hidden px-4 py-3 md:table-cell">{release.service.name}</td>
-              <td className="hidden px-4 py-3 capitalize sm:table-cell">{release.environment}</td>
-              <td className="px-4 py-3">
-                <StatusBadge status={release.verificationStatus} />
-              </td>
-              <td className="hidden px-4 py-3 text-xs text-muted-foreground lg:table-cell">
-                {release.latestRun === null
-                  ? "No runs"
-                  : new Date(release.latestRun.startedAt).toLocaleString()}
-              </td>
-              <td className="px-4 py-3 text-right">
                 <Link
                   to={`/releases/${release.id}/edit`}
-                  className="text-xs text-primary hover:underline"
+                  className="font-medium text-primary-text hover:underline"
                 >
                   Edit
                 </Link>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

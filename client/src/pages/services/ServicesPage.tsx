@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { listServices } from "@/api/services.api.js";
@@ -9,6 +9,7 @@ import { Pagination } from "@/components/common/Pagination.js";
 import { ServiceTable } from "@/components/services/ServiceTable.js";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
+import { Select } from "@/components/ui/select.js";
 import { TableSkeleton } from "@/components/ui/skeleton.js";
 import { useAsyncData } from "@/hooks/useAsyncData.js";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue.js";
@@ -51,19 +52,48 @@ export function ServicesPage() {
         actions={
           <Button asChild>
             <Link to="/services/new">
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               Create service
             </Link>
           </Button>
         }
       />
-      <div className="mb-4 max-w-sm">
-        <Input
-          aria-label="Search services"
-          placeholder="Search services"
-          value={search}
-          onChange={(event) => update({ search: event.target.value, page: "1" })}
-        />
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative max-w-sm flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            aria-label="Search services"
+            placeholder="Search services"
+            value={search}
+            className="pr-8 pl-9"
+            onChange={(event) => update({ search: event.target.value, page: "1" })}
+          />
+          {search !== "" && (
+            <button
+              type="button"
+              onClick={() => update({ search: "", page: "1" })}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="w-full sm:w-48">
+          <Select
+            aria-label="Sort services"
+            value={sort}
+            onChange={(event) => update({ sort: event.target.value, page: "1" })}
+          >
+            <option value="-createdAt">Newest first</option>
+            <option value="createdAt">Oldest first</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="-name">Name (Z–A)</option>
+          </Select>
+        </div>
       </div>
       {loading ? (
         <TableSkeleton />
@@ -74,11 +104,15 @@ export function ServicesPage() {
           title={debouncedSearch ? "No services match your search" : "No services yet"}
           description={
             debouncedSearch
-              ? "Try a different search term."
+              ? "Try a different search term or clear the filter."
               : "Create your first service to start verifying releases."
           }
           action={
-            debouncedSearch ? undefined : (
+            debouncedSearch ? (
+              <Button variant="outline" onClick={() => update({ search: "", page: "1" })}>
+                Clear search
+              </Button>
+            ) : (
               <Button asChild>
                 <Link to="/services/new">Create service</Link>
               </Button>

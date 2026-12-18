@@ -9,7 +9,7 @@ export function Tooltip({ children, label }: { children: ReactNode; label: strin
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
             sideOffset={6}
-            className="z-50 rounded-md border border-border bg-foreground px-2.5 py-1.5 text-xs text-surface shadow-md"
+            className="z-50 rounded-md border border-border bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-md"
           >
             {label}
           </TooltipPrimitive.Content>

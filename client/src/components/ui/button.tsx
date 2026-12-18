@@ -5,14 +5,16 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils.js";
 
 const buttonVariants = cva(
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        outline: "border border-border bg-surface text-foreground hover:bg-surface-subtle",
+        default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover",
+        secondary: "bg-surface-subtle text-foreground hover:bg-border/70",
+        outline:
+          "border border-border bg-surface text-foreground shadow-2xs hover:bg-surface-subtle",
         ghost: "text-muted-foreground hover:bg-surface-subtle hover:text-foreground",
-        destructive: "bg-destructive text-white hover:bg-destructive/90",
+        destructive: "bg-[#dc2626] text-white shadow-xs hover:bg-[#b91c1c]",
       },
       size: {
         default: "h-9",

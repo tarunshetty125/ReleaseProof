@@ -19,10 +19,10 @@ export function Pagination({
 }: PaginationProps) {
   return (
     <nav className="flex items-center justify-between gap-4 pt-4" aria-label="Pagination">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted-foreground tabular-nums">
         Page {page} of {Math.max(totalPages, 1)}
       </p>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -30,7 +30,7 @@ export function Pagination({
           onClick={() => onPageChange(page - 1)}
           aria-label="Previous page"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Previous
         </Button>
         <Button
@@ -41,7 +41,7 @@ export function Pagination({
           aria-label="Next page"
         >
           Next
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </nav>

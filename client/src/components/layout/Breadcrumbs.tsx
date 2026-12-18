@@ -1,5 +1,14 @@
-import { ChevronRight } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Fragment } from "react";
+import { useLocation } from "react-router-dom";
+
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb.js";
 
 const labels: Record<string, string> = {
   "": "Overview",
@@ -14,32 +23,34 @@ export function Breadcrumbs() {
   const { pathname } = useLocation();
   const segments = pathname.split("/").filter(Boolean);
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-    >
-      <Link to="/" className="shrink-0 hover:text-foreground">
-        Overview
-      </Link>
-      {segments.map((segment, index) => {
-        const path = `/${segments.slice(0, index + 1).join("/")}`;
-        const isId = /^[a-f0-9]{24}$/i.test(segment);
-        const label = isId ? segment.slice(0, 8) : (labels[segment] ?? segment);
-        return (
-          <span key={path} className="flex min-w-0 items-center gap-1.5">
-            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {index === segments.length - 1 ? (
-              <span className="truncate text-foreground" aria-current="page">
-                {label}
-              </span>
-            ) : (
-              <Link to={path} className="truncate hover:text-foreground">
-                {label}
-              </Link>
-            )}
-          </span>
-        );
-      })}
-    </nav>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          {segments.length === 0 ? (
+            <BreadcrumbPage>Overview</BreadcrumbPage>
+          ) : (
+            <BreadcrumbLink to="/">Overview</BreadcrumbLink>
+          )}
+        </BreadcrumbItem>
+        {segments.map((segment, index) => {
+          const path = `/${segments.slice(0, index + 1).join("/")}`;
+          const isId = /^[a-f0-9]{24}$/i.test(segment);
+          const label = isId ? `${segment.slice(0, 8)}…` : (labels[segment] ?? segment);
+          const isLast = index === segments.length - 1;
+          return (
+            <Fragment key={path}>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                {isLast ? (
+                  <BreadcrumbPage>{label}</BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink to={path}>{label}</BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+            </Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
