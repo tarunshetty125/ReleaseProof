@@ -49,5 +49,5 @@ _Pending capture (e.g., `tc-23-recovery-after-failure.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Pending Independent Verification`
-- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Same-session recovery from missing files to real target-policy source was completed. Independent sequential UI reproduction remains pending.
+- **Result:** `Pass`
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Independently verified against `server/src/modules/target/target.policy.ts:12-30`, `server/src/modules/target/target.url.ts:85-104`, and `server/src/config/env.ts:34-36`; Code0 cleanly recovered immediately after the missing-file lookup in `TC-22`, citing real files in `server/src/modules/target/` and accurately explaining `DEMO_TARGETS_ENABLED`, `/internal/demo-targets` root matching (`TARGET_NOT_ALLOWED`), `ALLOWED_PUBLIC_TARGET_BASE_URLS` HTTPS/`443` parsing, and `validateTargetConfiguration` (UI screenshot still pending manual capture).

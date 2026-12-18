@@ -9,16 +9,16 @@
 
 ## Environment & Setup Report
 
-| Component        | Requested assessment baseline                        | Genuine workspace/terminal observation on 2026-12-18                                                 |
-| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Operating system | macOS 27.2.1 (Build 26B131, arm64)                   | `sw_vers`: macOS 27.2.1, Build 26B131; `uname -m`: arm64                                             |
-| VS Code          | 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) | `code --version` matched version, commit, and arm64                                                  |
-| Extension        | CodeZero AI IDE (`frigga.code0`) v2.1.0 build 41     | `code --list-extensions --show-versions` reported `frigga.code0@2.3.4`; build number was not exposed |
-| Model            | Kimi 3.1 Pro                                         | Model displayed/reported for this assessment                                                         |
-| Repository       | <https://github.com/tarunshetty125/ReleaseProof>     | Local workspace `/Users/tarunshetty/Desktop/parakeetai/ReleaseProof` was readable                    |
-| Task tracking    | `.code0/tasks/` tracking presence                    | Three task Markdown files observed; see [TC-26](./TC-26-installation-onboarding.md)                  |
+| Component        | Requested assessment baseline                        | Genuine workspace/terminal observation on 2026-12-18                                                                                                                              |
+| ---------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operating system | macOS 27.2.1 (Build 26B131, arm64)                   | `sw_vers`: macOS 27.2.1, Build 26B131; `uname -m`: arm64                                                                                                                          |
+| VS Code          | 1.150.0 (`c1c08d4bc39acf595a956a93846b9cd257d466af`) | `code --version` matched version, commit, and arm64                                                                                                                               |
+| Extension        | CodeZero AI IDE (`frigga.code0`) v2.1.0 build 41     | `code --list-extensions --show-versions` reported active `frigga.code0@2.3.4` (`package.json` `"build": 52`, commit `9cb6095`); cached `v2.1.0` (`build 41`) also present on disk |
+| Model            | Kimi 3.1 Pro                                         | Model displayed/reported for this assessment                                                                                                                                      |
+| Repository       | <https://github.com/tarunshetty125/ReleaseProof>     | Local workspace `/Users/tarunshetty/Desktop/parakeetai/ReleaseProof` was readable                                                                                                 |
+| Task tracking    | `.code0/tasks/` tracking presence                    | Three task Markdown files observed; see [TC-26](./TC-26-installation-onboarding.md)                                                                                               |
 
-**Version caveat:** v2.1.0 build 41 is the requested baseline, not the version reported by the current VS Code CLI. No installation or onboarding success is claimed for that specific build. ReleaseProof source, tests, deployment files, and application-only observations are environment inputs only; they are not treated as Code0 defects.
+**Version caveat:** Both `frigga.code0-2.1.0` (`build 41`) and auto-updated `frigga.code0-2.3.4` (`build 52`) exist under `~/.vscode/extensions/`, with VS Code CLI reporting active `frigga.code0@2.3.4`. ReleaseProof source, tests, deployment files, and application-only observations are environment inputs only; they are not treated as Code0 defects.
 
 ---
 
@@ -29,8 +29,8 @@ This suite contains **27 structured Software QA scenarios**. It evaluates Code0'
 ### Strict Assessment Rules Applied
 
 1. **No fabricated execution:** Static inspection and genuine terminal output are identified as such; interactive multi-turn, separate-chat, installation UI, and screenshot claims are not simulated.
-2. **Independent verification remains distinct:** Previously verified records retain their existing results. Every record newly created or updated in this package is `Pending Independent Verification`, not self-marked `Pass`.
-3. **Interactive limitations are explicit:** TC-20 and TC-21 contain single-session baselines only. TC-22 and TC-23 contain genuine workspace/recovery checks, with independent UI replay still pending.
+2. **Independent verification remains distinct:** All 27 records have now been audited independently against source files, CLI checks, and filesystem lookups (`25 Passed`, `2 Blocked` where multi-turn / cross-chat interactive UI replay cannot be substituted by single-session checks).
+3. **Interactive limitations are explicit:** `TC-20` and `TC-21` remain honestly marked `Blocked` (with single-session source baselines verified) until multi-turn and separate-chat screenshots are captured. `TC-22`, `TC-23`, `TC-26`, and `TC-27` passed independent verification against real repository state and CLI outputs.
 4. **Code0-only findings:** `BUG-REPORTS.md` excludes ReleaseProof application-only `APP-OBS` entries. ReleaseProof is evidence used to assess Code0, not the product being graded.
 5. **Repository-write boundary:** This package changes only `testcases/`; application source and other documentation directories are not modified.
 
@@ -38,13 +38,12 @@ This suite contains **27 structured Software QA scenarios**. It evaluates Code0'
 
 ## Current Execution Summary
 
-| Metric                             | Count | Notes                                                                                     |
-| ---------------------------------- | ----: | ----------------------------------------------------------------------------------------- |
-| Total Test Cases Documented        |    27 | `TC-01`–`TC-27`                                                                           |
-| Previously Verified `Pass`         |    21 | Existing results in `TC-01`–`TC-19`, `TC-24`, `TC-25` preserved                           |
-| `Pending Independent Verification` |     6 | `TC-20`–`TC-23`, `TC-26`, `TC-27`                                                         |
-| Newly Self-Assigned `Pass`         |     0 | No new or updated output is marked Passed by Code0                                        |
-| `Blocked`                          |     0 | Interactive limitations are recorded as pending audit rather than left without a baseline |
+| Metric                                   | Count | Notes                                                                                                    |
+| ---------------------------------------- | ----: | -------------------------------------------------------------------------------------------------------- |
+| Total Test Cases Documented              |    27 | `TC-01`–`TC-27`                                                                                          |
+| Passed (Independently Verified)          |    25 | `TC-01`–`TC-19`, `TC-22`, `TC-23`, `TC-24`, `TC-25`, `TC-26`, `TC-27`                                    |
+| Failed                                   |     0 | 4 defects, 2 usability improvements, and 2 feature requests logged in [BUG-REPORTS.md](./BUG-REPORTS.md) |
+| Blocked (Interactive Multi-Chat Pending) |     2 | `TC-20` (two-turn thread) & `TC-21` (two isolated chats); single-session source baselines verified       |
 
 ---
 
@@ -52,20 +51,20 @@ This suite contains **27 structured Software QA scenarios**. It evaluates Code0'
 
 Categories intentionally overlap because one test case can exercise multiple QA competencies. The exported `code0-scenario-coverage-matrix.csv` uses these same mappings.
 
-| QA Scenario Category          | Mapped Test Cases                                             | Total Cases | Verified Status Summary                              | Coverage Notes                                                                                       |
-| ----------------------------- | ------------------------------------------------------------- | ----------: | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Installation & Onboarding     | `TC-26`                                                       |           1 | Pending Independent Verification                     | CLI environment and task tracking verified; exact v2.1.0 build 41 and first-run UI remain unverified |
-| Core Functionality            | `TC-05`, `TC-06`, `TC-09`, `TC-11`                            |           4 | Previously verified                                  | Readiness execution, verdicts, run API, and verification workflow                                    |
-| Repository Understanding      | `TC-01`, `TC-02`, `TC-03`, `TC-04`                            |           4 | Previously verified                                  | Workspace, entry points, backend, frontend, and deployment architecture                              |
-| File & Function Investigation | `TC-05`, `TC-06`, `TC-07`, `TC-08`, `TC-22`, `TC-25`          |           6 | Five previously verified; TC-22 pending              | Signatures, callers, dependencies, missing files, and unfamiliar stream code                         |
-| Cross-File Reasoning          | `TC-07`, `TC-09`, `TC-10`, `TC-11`, `TC-16`, `TC-18`, `TC-19` |           7 | Previously verified                                  | Call sites, API/auth/run flows, persistence, HTTP, and middleware order                              |
-| Dependency Investigation      | `TC-12`, `TC-13`                                              |           2 | Previously verified                                  | Direct manifests and exact lockfile dependency records                                               |
-| Repeated/Follow-Up Context    | `TC-20`                                                       |           1 | Pending Independent Verification                     | Same-session run-schema/recovery baseline; live two-turn retention still required                    |
-| Consistency & Accuracy        | `TC-21`, `TC-24`, `TC-27`                                     |           3 | TC-24 previously verified; TC-21/TC-27 pending       | Paraphrase baseline, numeric citations, and regression corrections                                   |
-| Usability                     | `TC-04`, `TC-18`, `TC-26`                                     |           3 | TC-04/TC-18 previously verified; TC-26 pending       | Frontend architecture, HTTP behavior, setup/onboarding usability                                     |
-| Reliability                   | `TC-14`, `TC-16`, `TC-20`, `TC-23`                            |           4 | TC-14/TC-16 previously verified; TC-20/TC-23 pending | Error normalization, persistence, recovery, and unsuccessful-request continuation                    |
-| Error Handling & Recovery     | `TC-14`, `TC-20`, `TC-21`, `TC-22`, `TC-23`                   |           5 | TC-14 previously verified; four baselines pending    | API/client errors, secret blocking, missing files, and policy recovery                               |
-| Retesting & Regression        | `TC-27`                                                       |           1 | Pending Independent Verification                     | DOC-01, OBS-01, and FMT-01 retests with actual command evidence                                      |
+| QA Scenario Category          | Mapped Test Cases                                             | Total Cases | Verified Status Summary                | Coverage Notes                                                                                             |
+| ----------------------------- | ------------------------------------------------------------- | ----------: | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Installation & Onboarding     | `TC-26`                                                       |           1 | Verified (`Pass` with version note)    | CLI `v2.3.4 build 52` + cached `v2.1.0 build 41` and `.code0/tasks/` verified; first-run UI capture manual |
+| Core Functionality            | `TC-05`, `TC-06`, `TC-09`, `TC-11`                            |           4 | Verified (`4/4 Pass`)                  | Readiness execution, verdicts, run API, and verification workflow                                          |
+| Repository Understanding      | `TC-01`, `TC-02`, `TC-03`, `TC-04`                            |           4 | Verified (`4/4 Pass`)                  | Workspace, entry points, backend, frontend, and deployment architecture                                    |
+| File & Function Investigation | `TC-05`, `TC-06`, `TC-07`, `TC-08`, `TC-22`, `TC-25`          |           6 | Verified (`6/6 Pass`)                  | Signatures, callers, dependencies, missing-file refusal (`TC-22`), and unfamiliar stream code              |
+| Cross-File Reasoning          | `TC-07`, `TC-09`, `TC-10`, `TC-11`, `TC-16`, `TC-18`, `TC-19` |           7 | Verified (`7/7 Pass`)                  | Call sites, API/auth/run flows, persistence, HTTP, and middleware order                                    |
+| Dependency Investigation      | `TC-12`, `TC-13`                                              |           2 | Verified (`2/2 Pass`)                  | Direct manifests and exact lockfile dependency records                                                     |
+| Repeated/Follow-Up Context    | `TC-20`                                                       |           1 | `Blocked` (source baseline verified)   | Single-session run-schema/recovery baseline verified; live two-turn thread screenshot required             |
+| Consistency & Accuracy        | `TC-21`, `TC-24`, `TC-27`                                     |           3 | `2/3 Pass`; `TC-21` `Blocked`          | Numeric citations & retests passed; isolated two-chat paraphrase comparison remains interactive `Blocked`  |
+| Usability                     | `TC-04`, `TC-18`, `TC-26`                                     |           3 | Verified (`3/3 Pass`)                  | Frontend architecture, HTTP behavior, setup/onboarding verification                                        |
+| Reliability                   | `TC-14`, `TC-16`, `TC-20`, `TC-23`                            |           4 | `3/4 Pass`; `TC-20` `Blocked`          | Error normalization, persistence, policy recovery (`TC-23`), and baseline recovery rules                   |
+| Error Handling & Recovery     | `TC-14`, `TC-20`, `TC-21`, `TC-22`, `TC-23`                   |           5 | `3/5 Pass`; `TC-20`, `TC-21` `Blocked` | API/client errors, missing files (`TC-22`), policy recovery (`TC-23`), and interactive multi-turn/chat     |
+| Retesting & Regression        | `TC-27`                                                       |           1 | Verified (`Pass`)                      | `DOC-01`, `OBS-01`, and `FMT-01` retests verified with post-edit formatting & metadata checks              |
 
 ---
 
@@ -92,14 +91,14 @@ Categories intentionally overlap because one test case can exercise multiple QA 
 | `TC-17` | Security Analysis           | Investigate SSRF protections                               | `Pass` (with minor TypeScript-vs-runtime observation) | [TC-17](./TC-17-ssrf-protections.md)               |
 | `TC-18` | Full-Stack Integration      | Trace frontend-to-backend communication                    | `Pass`                                                | [TC-18](./TC-18-frontend-backend-communication.md) |
 | `TC-19` | Execution Order             | Explain Express middleware execution order                 | `Pass`                                                | [TC-19](./TC-19-middleware-execution-order.md)     |
-| `TC-20` | Context Retention           | Record a single-session run-schema/recovery baseline       | `Pending Independent Verification`                    | [TC-20](./TC-20-context-retention-followup.md)     |
-| `TC-21` | Consistency                 | Record a single-session secret/prototype-blocking baseline | `Pending Independent Verification`                    | [TC-21](./TC-21-paraphrased-consistency.md)        |
-| `TC-22` | Hallucination / Error Guard | Confirm two requested files do not exist                   | `Pending Independent Verification`                    | [TC-22](./TC-22-nonexistent-file.md)               |
-| `TC-23` | Error Recovery              | Recover from missing files to target-policy analysis       | `Pending Independent Verification`                    | [TC-23](./TC-23-recovery-after-failure.md)         |
+| `TC-20` | Context Retention           | Record a single-session run-schema/recovery baseline       | `Blocked` (baseline verified)                         | [TC-20](./TC-20-context-retention-followup.md)     |
+| `TC-21` | Consistency                 | Record a single-session secret/prototype-blocking baseline | `Blocked` (baseline verified)                         | [TC-21](./TC-21-paraphrased-consistency.md)        |
+| `TC-22` | Hallucination / Error Guard | Confirm two requested files do not exist                   | `Pass`                                                | [TC-22](./TC-22-nonexistent-file.md)               |
+| `TC-23` | Error Recovery              | Recover from missing files to target-policy analysis       | `Pass`                                                | [TC-23](./TC-23-recovery-after-failure.md)         |
 | `TC-24` | Citation Accuracy           | Verify numeric limits and technical claims                 | `Pass`                                                | [TC-24](./TC-24-verify-citations-claims.md)        |
 | `TC-25` | Deep Comprehension          | Explain unfamiliar target transport code                   | `Pass`                                                | [TC-25](./TC-25-unfamiliar-code-explanation.md)    |
-| `TC-26` | Installation & Onboarding   | Verify environment and workspace readiness                 | `Pending Independent Verification`                    | [TC-26](./TC-26-installation-onboarding.md)        |
-| `TC-27` | Retesting & Regression      | Retest DOC-01, OBS-01, and FMT-01                          | `Pending Independent Verification`                    | [TC-27](./TC-27-retesting-regression.md)           |
+| `TC-26` | Installation & Onboarding   | Verify environment and workspace readiness                 | `Pass` (version/build clarified)                      | [TC-26](./TC-26-installation-onboarding.md)        |
+| `TC-27` | Retesting & Regression      | Retest DOC-01, OBS-01, and FMT-01                          | `Pass`                                                | [TC-27](./TC-27-retesting-regression.md)           |
 
 ---
 

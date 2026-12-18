@@ -54,5 +54,5 @@ _Pending capture (e.g., `tc-20-context-retention.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Pending Independent Verification`
-- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Genuine same-session source baseline completed. Live two-turn context retention still requires interactive Code0 extension verification; no multi-chat interaction is claimed.
+- **Result:** `Blocked` (single-session source baseline verified)
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Independently verified every source assertion against `server/src/modules/run/run.model.ts`, `run.mapper.ts:114-127`, `run.repository.ts:149-171`, `run.service.ts:58-72,127-130`, and `server.ts:76-78` (`lockToken` `select: false`, `toRunDto` field filtering, startup interruption of all `running` docs regardless of lease expiry, `reclaimExpired` `leaseExpiresAt <= now` guard, read-only `GET`, and active `409 RUN_IN_PROGRESS` vs. same-key `202`). Kept `Blocked` strictly because evaluating true multi-turn context retention across Turn 1 and Turn 2 without re-supplying file paths requires a live two-turn interactive extension chat transcript and screenshot.

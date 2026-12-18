@@ -61,5 +61,5 @@ _Pending capture (e.g., `tc-21-paraphrased-comparison.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Pending Independent Verification`
-- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Genuine single-session contract/service/error-path baseline completed. Separate-chat isolation and paraphrased consistency still require interactive extension verification; no second chat was simulated.
+- **Result:** `Blocked` (single-session security baseline verified)
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Independently verified every contract and controller/service status distinction against `packages/contracts/src/run.ts:34-114`, `server/src/modules/run/run.controller.ts:19`, `run.service.ts:39-56`, and `server/src/middleware/errorHandler.ts:31-41` (`16,384`-byte / depth-8 / 200-key limits, top-level dangerous-key preprocessing `422 VALIDATION_ERROR`, recursive `sensitivePattern` catching `{ password: "abc" }` at `422 SENSITIVE_CONFIGURATION_REJECTED` prior to `createRunning`, and same-key replay precedence). Kept `Blocked` strictly because measuring independent determinism between Prompt A and Prompt B requires two separate clean interactive Code0 chat windows.

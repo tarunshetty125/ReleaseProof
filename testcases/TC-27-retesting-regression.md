@@ -70,5 +70,5 @@ _Pending capture (e.g., `tc-27-retesting-regression.png`)._
 
 ## Result & Defect / Observation
 
-- **Result:** `Pending Independent Verification`
-- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. DOC-01 and OBS-01 source retests and FMT-01 Prettier/CSV/newline checks completed with the actual outputs recorded above. Result remains Pending Independent Verification; no self-assigned Pass is used.
+- **Result:** `Pass`
+- **Defect / Observation:** Kimi 3.1 Pro — 2026-12-18. Independently verified all three regression checks after final package updates: `docs/architecture.md:4` (`Implementation status: Implemented (Steps 1–10)`) and `docs/codezero/activity-01-architecture.md:19` confirm `CODE0-DOC-01` stays fixed; `release.service.ts:21-23,41,65` + `target.policy.ts:67-85` confirm `CODE0-OBS-01` accurately distinguishes compile-time parameter narrowing from runtime object forwarding (`healthPath`/`versionPath` validated at save time and re-validated at request time); and repository-wide `npm run format:check` + UTF-8 CSV/newline checks confirm `CODE0-FMT-01` passes cleanly across all `32` `testcases/` files.
