@@ -2,7 +2,7 @@
 
 **Document status:** Approved design  
 **Implementation status:** Implemented  
-**Verification status:** Passed (285 non-browser Vitest tests: 17 client, 181 server, 87 contracts; 7/7 Playwright E2E)
+**Verification status:** Passed (285 non-browser Vitest tests: 17 client, 181 server, 87 contracts; 8/8 Playwright E2E)
 
 This file contains operational test commands. Test responsibilities and required scenarios live in [testing strategy](engineering/testing-strategy.md).
 
@@ -74,7 +74,7 @@ Transport tests use a manually constructed trusted internal target on an unprivi
 - `client/tests/runs.test.tsx`: idempotency reuse/new keys, running-run polling, and active-run conflicts.
 - `client/tests/api.test.ts`: response-schema rejection, API error normalization, request IDs, and 401 versus 403 handling.
 
-The current frontend suite contains **17 executed component/API tests**. These tests do not claim full end-to-end or cross-browser coverage. Browser viewport checks at 360, 768, 1024, and 1440 pixels and Playwright workflow verification are implemented and pass in the E2E suite below.
+The current frontend suite contains **17 executed component/API tests**. These tests do not claim full end-to-end or cross-browser coverage. Browser viewport checks across `360×800`, `390×844`, `768×1024`, `1024×768`, `1440×900`, and `1920×1080`, dark/light theme checks, and Playwright workflow verification pass in the E2E suite below.
 
 ## Playwright E2E execution
 
@@ -91,22 +91,18 @@ npm run test:e2e
 
 ### Verified E2E results
 
-The complete browser suite **passed 7/7 tests** using the real backend, isolated MongoDB, Vite proxying, and controlled target fixtures:
+The complete browser suite **passed 8/8 tests** using the real backend, isolated MongoDB, Vite proxying, and controlled target fixtures:
 
 - Registration, authenticated navigation, session restoration, and logout.
 - Service create, details, edit, search, pagination, and duplicate handling.
 - Release create, configure, edit, and filter.
 - Passing, failed, and error verification evidence.
 - Ownership isolation, origin protection, and invalid targets.
-- Responsive layouts at 360×800, 768×1024, 1024×768, and 1440×900 with no horizontal overflow.
-- Accessibility scans with zero reported WCAG A/AA violations, keyboard dialog behavior, and reduced motion.
+- Responsive layouts across `360×800`, `390×844`, `768×1024`, `1024×768`, `1440×900`, and `1920×1080` with zero horizontal overflow.
+- Accessibility scans across light and dark themes with zero reported WCAG A/AA violations, keyboard dialog behavior, console error hygiene, and reduced motion.
+- End-to-end showcase walkthrough capturing 31 genuine screenshots across authentication, services, releases, probe preview, run configuration dialog, passed/failed/error runs, themes, mobile navigation Sheet, collapsed sidebar, and 404 views.
 
-Genuine screenshots are stored at:
-
-- `docs/assets/screenshots/dashboard-360x800.png`
-- `docs/assets/screenshots/dashboard-768x1024.png`
-- `docs/assets/screenshots/dashboard-1024x768.png`
-- `docs/assets/screenshots/dashboard-1440x900.png`
+Genuine screenshots are stored in `docs/assets/screenshots/` (including canonical viewport captures `dashboard-360x800.png`, `dashboard-390x844.png`, `dashboard-768x1024.png`, `dashboard-1024x768.png`, `dashboard-1440x900.png`, `dashboard-1920x1080.png`, plus `01-` through `25-` end-to-end screen/state captures).
 
 These results do not claim complete WCAG compliance or production deployment verification.
 
